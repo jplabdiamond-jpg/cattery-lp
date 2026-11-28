@@ -67,7 +67,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:
 .brand{flex-shrink:0}
 header.scrolled{background:rgba(244,239,228,.86);backdrop-filter:blur(8px);padding:14px 40px;box-shadow:0 1px 0 rgba(75,69,61,.06)}
 .brand{display:flex;align-items:center;gap:11px;font-family:var(--mincho);font-weight:600;font-size:20px;letter-spacing:.18em}
-.brand .blogo{width:clamp(190px,19vw,250px);height:auto;display:block}
+.brand .blogo{width:clamp(228px,22.8vw,300px);height:auto;display:block}
 .brand small{display:block;font-family:var(--en);font-style:italic;font-size:12px;letter-spacing:.14em;color:var(--pistachio-d)}
 nav.main{display:flex;gap:30px;font-size:12.5px;letter-spacing:.14em}
 nav.main a{position:relative;padding-bottom:4px;transition:.3s}
@@ -330,7 +330,7 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   .kit-grid,.blog-grid,.voices .wrap,.contact-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:560px){
-  .brand .blogo{width:196px}
+  .brand .blogo{width:235px}
   .wrap{padding:0 22px}
   .sc-about{width:78px;right:-3%;bottom:26px}
   .sc-kit{width:116px;left:-3%;top:auto;bottom:40px}
@@ -348,7 +348,7 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
 }
 @media(max-width:420px){
   header .hcta{display:none}
-  .brand .blogo{width:228px}
+  .brand .blogo{width:min(274px,72vw)}
 }
 @media(prefers-reduced-motion:reduce){
   .reveal{transition:none}
