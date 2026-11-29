@@ -41,19 +41,30 @@ Instagram の Basic Display API は2024年12月に終了し、以降フィード
 **枚数は6枚を推奨します。** タイルは 6列／3列／2列のグリッドなので、6枚ならどの画面幅でも
 最終行に余りが出ません。
 
-### 将来、プロアカウントに切り替えた場合
+### プロアカウント切り替え後（自動同期の有効化）
 
 `.github/workflows/instagram.yml` と `scripts/fetch_instagram.py` が自動同期用に入っています。
-現在はスケジュール実行を無効化してあります。
+現在はスケジュール実行のみ無効化してあります（有効化すると15分ごと）。
 
-1. Instagramアプリ → 設定 → アカウントの種類 → プロアカウントに切り替え（無料・いつでも戻せる）
-2. [developers.facebook.com](https://developers.facebook.com/) でアプリを作成し、
-   **Instagram → API setup with Instagram business login** を追加
-   （自分のアカウントを自分のサイトに出すだけなら App Review は不要です）
-3. 長期トークン（60日）を取得し、リポジトリの Settings → Secrets and variables → Actions に登録
+1. Instagramアプリ → ☰ → アカウントの種類とツール → プロアカウントに切り替える → クリエイター
+   （無料・1分・いつでも戻せる）
+2. [developers.facebook.com](https://developers.facebook.com/) でアプリを作成。タイプは **Business**
+   （既存アプリが Business でない場合は新規作成が必要）
+3. 左メニュー **Instagram → API setup with Instagram business login** を開き、
+   **Add all required permissions** をクリック
+4. **Generate access tokens** の欄で **Add account** ／ **Generate token** → Instagramにログイン →
+   トークンをコピー（有効60日）
+
+   - App Review は不要（自分のアカウントを自分のサイトに出すだけのため）
+   - Facebookページは不要（Instagramログインを使うため）
+   - サーバー・リダイレクトURIも不要
+
+5. リポジトリの Settings → Secrets and variables → Actions に登録
    - `IG_TOKEN` … 長期トークン（必須）
    - `ACTIONS_PAT` … secrets書き込み権限を持つPAT（任意）。登録すると実行のたびに自動延長します
-4. `instagram.yml` の `schedule:` 行のコメントを外す
+6. `instagram.yml` の `schedule:` 行のコメントを外す
+
+手順の詳細版（クライアント共有用）: https://claude.ai/artifact/8KHj73Ximt72kHRfVoqciw
 
 APIが返す `media_url` は期限切れになるため、どちらの方式でも画像はリポジトリに取り込みます。
 直リンクでは数日後に画像が表示されなくなります。

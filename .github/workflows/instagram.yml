@@ -6,7 +6,7 @@ name: Instagram フィード同期
 # そのときは下の schedule 行のコメントを外してください。
 on:
   # schedule:
-  #   - cron: '37 */6 * * *'   # 6時間ごと
+  #   - cron: '*/15 * * * *'   # 15分ごと（投稿後まもなくサイトに反映）
   workflow_dispatch:           # 手動実行のみ
 
 permissions:
