@@ -1,9 +1,13 @@
 name: Instagram フィード同期
 
+# 【現状このワークフローは無効です】
+# 対象アカウントが個人アカウントのため、API経由のフィード取得はできません。
+# プロアカウント（ビジネス/クリエイター）に切り替えた場合にのみ有効になります。
+# そのときは下の schedule 行のコメントを外してください。
 on:
-  schedule:
-    - cron: '37 */6 * * *'   # 6時間ごと
-  workflow_dispatch:          # 手動実行も可
+  # schedule:
+  #   - cron: '37 */6 * * *'   # 6時間ごと
+  workflow_dispatch:           # 手動実行のみ
 
 permissions:
   contents: write
