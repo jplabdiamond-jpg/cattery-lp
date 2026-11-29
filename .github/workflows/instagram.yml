@@ -1,0 +1,67 @@
+name: Instagram フィード同期
+
+on:
+  schedule:
+    - cron: '37 */6 * * *'   # 6時間ごと
+  workflow_dispatch:          # 手動実行も可
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Pillow を導入
+        run: pip install --quiet Pillow
+
+      - name: 最新投稿を取得
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python scripts/fetch_instagram.py
+
+      - name: 変更があればコミット
+        run: |
+          if [ -z "$(git status --porcelain instagram.json ig)" ]; then
+            echo "更新なし"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add instagram.json ig
+          git commit -m "Instagramフィードを更新 [skip ci]"
+          git push
+
+      # 長期トークンは60日で失効するため、実行のたびに延長しておく。
+      # secrets は step の if では参照できないので、シェル内で判定する。
+      # トークンは環境変数で渡し、コマンドラインには展開しない（ログ流出の防止）。
+      - name: 長期トークンを延長
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          GH_TOKEN: ${{ secrets.ACTIONS_PAT }}
+        run: |
+          if [ -z "$IG_TOKEN" ]; then
+            echo "IG_TOKEN 未設定のためスキップ"
+            exit 0
+          fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::ACTIONS_PAT が未設定のため自動延長できません。60日以内に手動でトークンを再発行してください。"
+            exit 0
+          fi
+          NEW=$(curl -sS -G https://graph.instagram.com/refresh_access_token --data-urlencode "grant_type=ig_refresh_token" --data-urlencode "access_token=$IG_TOKEN" | python3 -c "import sys,json;print(json.load(sys.stdin).get('access_token',''))")
+          if [ -n "$NEW" ]; then
+            printf '%s' "$NEW" | gh secret set IG_TOKEN --repo "$GITHUB_REPOSITORY"
+            echo "トークンを延長しました（有効期限が60日先に更新されます）"
+          else
+            echo "::warning::トークンの延長に失敗しました。手動で再発行してください。"
+          fi
