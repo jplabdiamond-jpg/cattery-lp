@@ -171,6 +171,26 @@ section{position:relative;padding:110px 0}
 .concept-text h2 .tint{color:var(--pink-d)}
 .concept-text p{font-size:14px;color:#6c655b;margin-bottom:16px;letter-spacing:.08em}
 
+/* ===== 当猫舎の想い ===== */
+.rip.paper{--sec:var(--paper-2)}      /* 既存のピンク／グリーンの交互を崩さない3つ目の色 */
+.omoi{z-index:55}
+.omoi-body{max-width:640px;margin:0 auto}
+.omoi-body p{font-family:var(--mincho);font-size:15px;line-height:2.45;letter-spacing:.085em;color:#6c655b;margin:0 0 24px}
+.omoi-body p:last-child{margin-bottom:0}
+.omoi-lead{font-size:16.5px;color:var(--ink)}
+.omoi-close{color:var(--ink)}
+.omoi-break{display:flex;flex-direction:column;align-items:center;margin:48px 0 52px}
+.omoi-break .photo{width:212px;--r:-2.5deg}
+.omoi-break .photo .img{aspect-ratio:4/5}
+.omoi-break .sep{width:30px;height:1px;background:var(--pistachio);margin:40px auto 0}
+@media(max-width:560px){
+  .omoi-body p{font-size:14px;line-height:2.25;margin-bottom:20px}
+  .omoi-lead{font-size:15px}
+  .omoi-break{margin:36px 0 40px}
+  .omoi-break .photo{width:172px}
+  .omoi-break .sep{margin-top:30px}
+}
+
 /* ===== kittens ===== */
 /* コンテンツセクションは1背景（単色）。境目は斜めの破れ＋白い厚み＋少しの影で立体感 */
 .rip{position:relative;background:var(--sec);padding:110px 0}
@@ -218,6 +238,9 @@ footer{position:relative;z-index:1}
 .concept{--deck:24px}
 .concept::after{filter:url(#torn2) drop-shadow(0 6px 5px rgba(70,58,45,.26));transform:skewY(3deg)}
 .concept::before{filter:url(#tornW2);transform:skewY(3deg)}
+.omoi{--deck:30px}
+.omoi::after{filter:url(#torn) drop-shadow(0 6px 5px rgba(70,58,45,.26));transform:skewY(-2deg)}
+.omoi::before{filter:url(#tornW0);transform:skewY(-2deg)}
 .kittens{--deck:36px}
 .kittens::after{filter:url(#torn3) drop-shadow(0 6px 5px rgba(70,58,45,.26));transform:skewY(-3deg)}
 .kittens::before{filter:url(#tornW4);transform:skewY(-3deg)}
@@ -440,6 +463,39 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
       <p>mememaru は、数をたくさん育てるブリーダーではありません。母猫の体調、子猫の性格、そして迎えてくださるご家族との相性を見ながら、ていねいに育てています。</p>
       <p>生まれた日からの様子は写真と動画で記録し、Instagramでも公開。お渡しのあとも、その子の“つづき”を見守れる関係でありたいと思っています。</p>
       <a href="#kittens" class="thin-btn" style="margin-top:8px">子猫たちを見る</a>
+    </div>
+  </div>
+</section>
+
+
+<!-- 当猫舎の想い -->
+<section class="omoi rip paper" id="omoi">
+  <div class="sheet"></div>
+  <div class="wrap">
+    <div class="shead reveal"><span class="en">Our Philosophy</span><h2>当猫舎の想い</h2></div>
+    <div class="omoi-body">
+      <div class="reveal">
+        <p class="omoi-lead">当猫舎の役目は、当舎のママ猫たちのもとに生まれてきてくれた大切な子猫ちゃんたちを、心から大切にしてくださるご家族様へとお繋ぎすることだと思っています。</p>
+        <p>そして、私たちにとって何より嬉しいのは、その先にある幸せです。</p>
+        <p>ご家族様のもとへ巣立っていった子猫ちゃんたちが、どんなふうに成長しているのか、どれほど愛されているのか。</p>
+        <p>ご家族様のもとで幸せそうに過ごしている様子や、先住犬さんや猫さんと仲良く過ごしていたり、年齢を重ねた犬さんや猫さんにそっと寄り添っていたり。</p>
+        <p>口コミやInstagramなどを通して、そんな姿を知るたびに、胸が温かくなり、本当に幸せな気持ちになります。</p>
+        <p>私たちの手を離れたあとも、それぞれのお家で家族の一員として愛され、かけがえのない存在になっていること。</p>
+        <p>それこそが、私たちにとって何よりの喜びであり、この子たちをお繋ぎできてよかったと思える瞬間です。</p>
+        <p>子猫ちゃんたちが繋いでくれるご縁と、その先に広がる幸せを、これからも大切にしていきたいと思っています。</p>
+      </div>
+      <div class="omoi-break reveal">
+        <div class="photo sway"><div class="img"><span class="lab en">photo</span></div></div>
+        <div class="sep"></div>
+      </div>
+      <div class="reveal">
+        <p>私たちは、ただ子猫を繁殖し、ご家族様へお譲りすることが目的ではありません。</p>
+        <p>何よりも大切にしているのは、当猫舎にいる猫さんたちの心と身体です。</p>
+        <p>それぞれの体調や体格、成長や日々の様子をしっかりと見極め、その子にとって無理のないタイミングを大切にしています。</p>
+        <p>新しい命を授かることも、決して人の都合で急がせたり、無理をさせたりするものではないと考えています。</p>
+        <p>ママ猫さんたちが心身ともに健やかであり、自然な流れの中で新しい命へと繋がっていくこと。</p>
+        <p class="omoi-close">私たちは、ママ猫たちがいてくれるからこそ、このご縁をお繋ぎできるのだということを忘れず、一頭一頭と向き合っていきたいと思っています。</p>
+      </div>
     </div>
   </div>
 </section>
