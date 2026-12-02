@@ -285,12 +285,19 @@ footer{position:relative;z-index:1}
 .voice .sep{width:30px;height:1px;background:var(--pistachio);margin:0 auto 20px}
 
 /* ===== instagram ===== */
-.ig-row{display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
-.ig-row .photo{width:auto;--r:-2deg}
+/* タイル列は .wrap(1120px) の外に出して画面幅いっぱいに */
+.ig-wide{position:relative;z-index:2;max-width:1760px;margin:0 auto;padding:0 40px}
+.ig-row{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.ig-row .photo{width:auto;padding:12px;--r:-1.5deg}
 .ig-row .photo:nth-child(even){--r:2deg}
 .ig-row .photo .img{aspect-ratio:1}
-@media(max-width:1000px){.ig-row{grid-template-columns:repeat(3,1fr);gap:18px}}
-@media(max-width:560px){.ig-row{grid-template-columns:repeat(2,1fr);gap:14px}}
+@media(max-width:860px){.ig-wide{padding:0 24px}.ig-row{gap:16px}}
+@media(max-width:560px){
+  .ig-wide{padding:0 16px}
+  .ig-row{grid-template-columns:repeat(2,1fr);gap:12px}
+  .ig-row .photo{padding:7px}
+  .ig-row .photo:nth-child(9){display:none}  /* 2カラムで余りが出ないよう9枚目は隠す */
+}
 .ig-row a.photo{display:block;color:inherit;text-decoration:none}
 .ig-row .photo img{width:100%;height:100%;object-fit:cover;display:block}
 .ig-row a.photo:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(75,69,61,.17),0 2px 6px rgba(75,69,61,.06)}
@@ -374,7 +381,6 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   .hp4{width:156px;bottom:5%;right:-5%}
   .heroWrap>.p img,.hp3w img{filter:drop-shadow(3px 5px 5px rgba(82,70,54,.3))}
   .kit-grid,.blog-grid,.voices .wrap,.contact-grid{grid-template-columns:1fr;gap:40px}
-  .ig-row .photo{width:44%}
 }
 @media(max-width:420px){
   header .hcta{display:none}
@@ -539,6 +545,8 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   <div class="sheet"></div>
   <div class="wrap">
     <div class="shead reveal"><span class="en">Instagram</span><h2>日々のもふもふを、そのまま</h2><p>@mememarufamily ／ 更新のたび、サイトにも最新の投稿が並びます。</p></div>
+  </div>
+  <div class="ig-wide">
     <div class="ig-row reveal" id="igRow" data-ig-fallback>
       <div class="photo sway"><div class="img"><span class="lab en">photo</span></div></div>
       <div class="photo sway" style="animation-delay:.4s"><div class="img"><span class="lab en">photo</span></div></div>
@@ -546,7 +554,12 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
       <div class="photo sway" style="animation-delay:.2s"><div class="img"><span class="lab en">photo</span></div></div>
       <div class="photo sway" style="animation-delay:.6s"><div class="img"><span class="lab en">photo</span></div></div>
       <div class="photo sway" style="animation-delay:1s"><div class="img"><span class="lab en">photo</span></div></div>
+      <div class="photo sway" style="animation-delay:1.2s"><div class="img"><span class="lab en">photo</span></div></div>
+      <div class="photo sway" style="animation-delay:.3s"><div class="img"><span class="lab en">photo</span></div></div>
+      <div class="photo sway" style="animation-delay:.7s"><div class="img"><span class="lab en">photo</span></div></div>
     </div>
+  </div>
+  <div class="wrap">
     <div class="center reveal" style="margin-top:46px"><a href="https://www.instagram.com/mememarufamily/" target="_blank" rel="noopener" class="thin-btn">@mememarufamily をフォロー</a></div>
   </div>
 </section>
@@ -620,7 +633,7 @@ matchMedia('(min-width:861px)').addEventListener('change',e=>{if(e.matches)setMe
     const res=await fetch('instagram.json',{cache:'no-cache'});
     if(!res.ok) return;
     const data=await res.json();
-    const posts=(data.posts||[]).filter(p=>p&&p.image).slice(0,6);
+    const posts=(data.posts||[]).filter(p=>p&&p.image).slice(0,9);
     if(!posts.length) return;
     const frag=document.createDocumentFragment();
     posts.forEach((p,i)=>{
@@ -628,7 +641,7 @@ matchMedia('(min-width:861px)').addEventListener('change',e=>{if(e.matches)setMe
       a.className='photo sway';
       a.href=p.permalink||'https://www.instagram.com/mememarufamily/';
       a.target='_blank'; a.rel='noopener';
-      a.style.setProperty('--r',(i%2?2:-2)+'deg');
+      a.style.setProperty('--r',(i%2?1.5:-1.5)+'deg');
       a.setAttribute('aria-label',(p.alt||'Instagramの投稿')+'（Instagramで開く）');
       const box=document.createElement('div'); box.className='img';
       const img=document.createElement('img');

@@ -16,7 +16,7 @@ VERSION  = os.environ.get("IG_API_VERSION", "v23.0").strip()
 LIMIT    = int(os.environ.get("IG_LIMIT", "6"))
 OUT_DIR  = pathlib.Path(os.environ.get("IG_OUT", "ig"))
 JSON_PATH = pathlib.Path("instagram.json")
-EDGE, QUALITY = 640, 82          # タイル最大310px×2倍DPRをカバー
+EDGE, QUALITY = 1080, 80        # 3カラム全幅（1タイル最大約546px）の2倍DPRをカバー
 
 
 def api(path, **params):
@@ -53,7 +53,7 @@ def main():
         src = m.get("thumbnail_url") if mtype == "VIDEO" else m.get("media_url")
         if not src:
             continue
-        name = f"{mid}.webp"
+        name = f"{mid}-{EDGE}.webp"
         dest = OUT_DIR / name
         keep.add(name)
         if not dest.exists():                       # 既存分は再ダウンロードしない
@@ -62,7 +62,9 @@ def main():
             w, h = im.size                          # 中央で正方形にトリム
             side = min(w, h)
             im = im.crop(((w - side) // 2, (h - side) // 2,
-                          (w + side) // 2, (h + side) // 2)).resize((EDGE, EDGE), Image.LANCZOS)
+                          (w + side) // 2, (h + side) // 2))
+            if side > EDGE:                     # 小さい元画像を引き伸ばさない
+                im = im.resize((EDGE, EDGE), Image.LANCZOS)
             im.save(dest, "WEBP", quality=QUALITY, method=6)
             print(f"取得: {name}")
         cap = (m.get("caption") or "").strip().replace("\n", " ")
