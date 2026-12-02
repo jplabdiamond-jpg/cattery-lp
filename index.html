@@ -273,6 +273,13 @@ footer{position:relative;z-index:1}
 .kit .nm span{font-family:var(--en);font-style:italic;font-size:14px;color:var(--pistachio-d);margin-left:6px}
 .kit .meta{font-size:12px;color:var(--ink-soft);letter-spacing:.06em}
 .kit .meta .nw{white-space:nowrap}
+a.kit{display:block;color:inherit;text-decoration:none}
+.kit .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.kit .nm{line-height:1.6}
+.kit .vid{position:absolute;right:14px;top:14px;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.88);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.kit .vid::after{content:"";border-left:6px solid var(--ink);border-top:4px solid transparent;border-bottom:4px solid transparent;margin-left:2px}
+.kit-empty{grid-column:1/-1;text-align:center;font-size:13.5px;color:var(--ink-soft);letter-spacing:.06em;line-height:2.1}
+.kit-empty a{color:var(--pistachio-d);border-bottom:1px solid var(--pistachio)}
 
 /* ===== voices ===== */
 .voices .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
@@ -510,14 +517,9 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   <div class="scat float sc-kit"><img src="cat6.webp" alt="" decoding="async" loading="lazy"></div>
   <div class="sheet"></div>
   <div class="wrap">
-    <div class="shead reveal"><span class="en">Our Kittens</span><h2>家族を募集している子猫</h2><p>ご予約状況は随時更新しています。気になる子はお気軽にお問い合わせください。</p></div>
-    <div class="kit-grid">
-      <div class="kit reveal"><div class="photo sway"><div class="img"><span class="lab en">photo / movie</span></div></div><div class="nm">モカ<span>Mocha</span></div><div class="meta">ノルウェージャンフォレストキャット <span class="nw">♀ ／ 2026.9.12生</span></div><div style="margin-top:12px"><span class="status open">ご予約受付中</span></div></div>
-      <div class="kit reveal"><div class="photo sway" style="animation-delay:.3s"><div class="img"><span class="lab en">photo / movie</span></div></div><div class="nm">そら<span>Sora</span></div><div class="meta">ノルウェージャンフォレストキャット <span class="nw">♂ ／ 2026.10.3生</span></div><div style="margin-top:12px"><span class="status soon">近日公開</span></div></div>
-      <div class="kit reveal"><div class="photo sway" style="animation-delay:.6s"><div class="img"><span class="lab en">photo / movie</span></div></div><div class="nm">ゆき<span>Yuki</span></div><div class="meta">ノルウェージャンフォレストキャット <span class="nw">♀ ／ 2026.9.28生</span></div><div style="margin-top:12px"><span class="status open">ご予約受付中</span></div></div>
-      <div class="kit reveal"><div class="photo sway" style="animation-delay:.2s"><div class="img"><span class="lab en">photo / movie</span></div></div><div class="nm">こむぎ<span>Komugi</span></div><div class="meta">ノルウェージャンフォレストキャット <span class="nw">♂ ／ 2026.10.9生</span></div><div style="margin-top:12px"><span class="status soon">近日公開</span></div></div>
-      <div class="kit reveal"><div class="photo sway" style="animation-delay:.5s"><div class="img"><span class="lab en">photo / movie</span></div></div><div class="nm">きなこ<span>Kinako</span></div><div class="meta">ノルウェージャンフォレストキャット <span class="nw">♀ ／ 2026.8.1生</span></div><div style="margin-top:12px"><span class="status sold">ご成約</span></div></div>
-      <div class="kit reveal"><div class="photo sway" style="animation-delay:.8s"><div class="img"><span class="lab en">photo / movie</span></div></div><div class="nm">もち<span>Mochi</span></div><div class="meta">ノルウェージャンフォレストキャット <span class="nw">♂ ／ 2026.9.20生</span></div><div style="margin-top:12px"><span class="status open">ご予約受付中</span></div></div>
+    <div class="shead reveal"><span class="en">Our Kittens</span><h2>家族を募集している子猫</h2><p>募集中の子は随時更新しています。気になる子はお気軽にお問い合わせください。</p></div>
+    <div class="kit-grid reveal" id="kitGrid" data-kit-fallback>
+      <p class="kit-empty">ただいま掲載の準備をしております。<br>最新の子猫の様子は<a href="https://www.instagram.com/mememarufamily/" target="_blank" rel="noopener">Instagram</a>でご覧いただけます。</p>
     </div>
   </div>
 </section>
@@ -624,33 +626,68 @@ drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(f
 addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false);});
 matchMedia('(min-width:861px)').addEventListener('change',e=>{if(e.matches)setMenu(false);});
 
-/* Instagramフィード: instagram.json があれば差し替え。無ければ既存のプレースホルダーのまま */
+/* instagram.json があれば Instagramフィードと子猫カードを差し替え。無ければフォールバック表示のまま */
 (async()=>{
-  const row=document.getElementById('igRow'); if(!row) return;
+  const row=document.getElementById('igRow'), grid=document.getElementById('kitGrid');
+  const IG='https://www.instagram.com/mememarufamily/';
+  const tile=(p,r)=>{                      /* ポラロイド1枚ぶんの <a> を組み立てる */
+    const a=document.createElement('a');
+    a.className='photo sway';
+    a.href=p.permalink||IG; a.target='_blank'; a.rel='noopener';
+    a.style.setProperty('--r',r+'deg');
+    const box=document.createElement('div'); box.className='img';
+    const img=document.createElement('img');
+    img.src=p.image; img.alt=p.alt||'Instagramの投稿';
+    img.loading='lazy'; img.decoding='async';
+    box.appendChild(img);
+    if(p.type==='VIDEO'||p.type==='REEL'){const v=document.createElement('span');v.className='vid';box.appendChild(v);}
+    a.appendChild(box);
+    return a;
+  };
   try{
     const res=await fetch('instagram.json',{cache:'no-cache'});
     if(!res.ok) return;
     const data=await res.json();
+
     const posts=(data.posts||[]).filter(p=>p&&p.image).slice(0,9);
-    if(!posts.length) return;
-    const frag=document.createDocumentFragment();
-    posts.forEach((p,i)=>{
-      const a=document.createElement('a');
-      a.className='photo sway';
-      a.href=p.permalink||'https://www.instagram.com/mememarufamily/';
-      a.target='_blank'; a.rel='noopener';
-      a.style.setProperty('--r',(i%2?1.5:-1.5)+'deg');
-      a.setAttribute('aria-label',(p.alt||'Instagramの投稿')+'（Instagramで開く）');
-      const box=document.createElement('div'); box.className='img';
-      const img=document.createElement('img');
-      img.src=p.image; img.alt=p.alt||'Instagramの投稿';
-      img.loading='lazy'; img.decoding='async';
-      box.appendChild(img);
-      if(p.type==='VIDEO'||p.type==='REEL'){const v=document.createElement('span');v.className='vid';box.appendChild(v);}
-      a.appendChild(box); frag.appendChild(a);
-    });
-    row.replaceChildren(frag);
-    row.removeAttribute('data-ig-fallback');
+    if(row&&posts.length){
+      const frag=document.createDocumentFragment();
+      posts.forEach((p,i)=>{
+        const a=tile(p,i%2?1.5:-1.5);
+        a.setAttribute('aria-label',(p.alt||'Instagramの投稿')+'（Instagramで開く）');
+        frag.appendChild(a);
+      });
+      row.replaceChildren(frag);
+      row.removeAttribute('data-ig-fallback');
+    }
+
+    const kits=(data.kittens||[]).filter(p=>p&&p.image).slice(0,6);
+    if(grid&&kits.length){
+      const rot=[-1.5,1.5,-1,1,-1.5,1];
+      const frag=document.createDocumentFragment();
+      kits.forEach((p,i)=>{
+        const card=document.createElement('a');
+        card.className='kit';
+        card.href=p.permalink||IG; card.target='_blank'; card.rel='noopener';
+        const ph=tile(p,rot[i%rot.length]);
+        ph.removeAttribute('href'); ph.removeAttribute('target'); ph.removeAttribute('rel');
+        const photo=document.createElement('div');   /* 入れ子のリンクは作らない */
+        photo.className=ph.className; photo.style.cssText=ph.style.cssText;
+        photo.append(...ph.childNodes);
+        photo.style.animationDelay=(i*0.3).toFixed(1)+'s';
+        card.appendChild(photo);
+        const nm=document.createElement('div'); nm.className='nm'; nm.textContent=p.title||'';
+        if(nm.textContent) card.appendChild(nm);
+        const meta=document.createElement('div'); meta.className='meta'; meta.textContent=p.date||'';
+        if(meta.textContent) card.appendChild(meta);
+        const wrap=document.createElement('div'); wrap.style.marginTop='12px';
+        const st=document.createElement('span'); st.className='status open'; st.textContent='ご家族様募集中';
+        wrap.appendChild(st); card.appendChild(wrap);
+        frag.appendChild(card);
+      });
+      grid.replaceChildren(frag);
+      grid.removeAttribute('data-kit-fallback');
+    }
   }catch(e){ /* 取得できなければフォールバック表示を維持 */ }
 })();
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:0,rootMargin:'0px 0px 14% 0px'});
