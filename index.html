@@ -275,7 +275,7 @@ footer{position:relative;z-index:1}
 .kit .meta .nw{white-space:nowrap}
 a.kit{display:block;color:inherit;text-decoration:none}
 .kit .photo img{width:100%;height:100%;object-fit:cover;display:block}
-.kit .nm{line-height:1.6}
+.kit .nm{line-height:1.6;min-height:61px}
 .kit .vid{position:absolute;right:14px;top:14px;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.88);display:flex;align-items:center;justify-content:center;pointer-events:none}
 .kit .vid::after{content:"";border-left:6px solid var(--ink);border-top:4px solid transparent;border-bottom:4px solid transparent;margin-left:2px}
 .kit-empty{grid-column:1/-1;text-align:center;font-size:13.5px;color:var(--ink-soft);letter-spacing:.06em;line-height:2.1}
@@ -387,6 +387,7 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   .hp4{width:156px;bottom:5%;right:-5%}
   .heroWrap>.p img,.hp3w img{filter:drop-shadow(3px 5px 5px rgba(82,70,54,.3))}
   .kit-grid,.blog-grid,.voices .wrap,.contact-grid{grid-template-columns:1fr;gap:40px}
+  .kit .nm{min-height:0}
 }
 @media(max-width:420px){
   header .hcta{display:none}
