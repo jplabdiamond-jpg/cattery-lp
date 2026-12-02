@@ -18,8 +18,9 @@ TOKEN    = os.environ.get("IG_TOKEN", "").strip()
 IG_USER  = os.environ.get("IG_USER_ID", "17841447659095274").strip()  # @mememarufamily
 VERSION  = os.environ.get("IG_API_VERSION", "v23.0").strip()
 SCAN     = int(os.environ.get("IG_SCAN", "50"))    # 募集投稿を探すために遡る件数
-FEED_N   = int(os.environ.get("IG_LIMIT", "13"))   # 取得して instagram.json に入れる枚数（フィード9枚＋装飾4枚）
+FEED_N   = int(os.environ.get("IG_LIMIT", "9"))     # フィードに出す枚数（デスクトップ3×3）
 KIT_N    = int(os.environ.get("IG_KIT_LIMIT", "6"))  # 子猫カードの最大枚数
+DECOR_N  = int(os.environ.get("IG_DECOR", "4"))     # 本文まわりに散らす装飾写真の枚数
 # 打ち間違い（#ご家族様募集中 / #募集中 など）でも拾えるよう、ゆるく「募集」で判定する
 KEYWORD  = os.environ.get("IG_KIT_KEYWORD", "募集").strip()
 OUT_DIR  = pathlib.Path(os.environ.get("IG_OUT", "ig"))
@@ -81,8 +82,17 @@ def main():
 
     feed = items[:FEED_N]
     kits = [m for m in items if KEYWORD in (m.get("caption") or "")][:KIT_N]
+
+    # 装飾枠は募集投稿を避ける（同じ写真が子猫カードと装飾の両方に出ないようにする）。
+    # フィードに出ていない投稿を優先し、足りなければフィードの投稿で埋める。
+    kit_ids, feed_ids = {m["id"] for m in kits}, {m["id"] for m in feed}
+    pool = [m for m in items if m["id"] not in kit_ids]
+    decor = [m for m in pool if m["id"] not in feed_ids][:DECOR_N]
+    if len(decor) < DECOR_N:
+        decor += [m for m in pool if m["id"] in feed_ids][:DECOR_N - len(decor)]
+
     need = {}                               # name -> (src, 切り出しサイズ)
-    for m in feed:
+    for m in feed + decor:
         need[f"{m['id']}-{SQ_EDGE}.webp"] = (m, (SQ_EDGE, SQ_EDGE))
     for m in kits:
         need[f"{m['id']}-kit{KIT_W}.webp"] = (m, (KIT_W, KIT_H))
@@ -120,6 +130,7 @@ def main():
         return out
 
     posts = [entry(m, f"{m['id']}-{SQ_EDGE}.webp") for m in feed]
+    decor_out = [entry(m, f"{m['id']}-{SQ_EDGE}.webp") for m in decor]
     kittens = []
     for m in kits:
         cap = (m.get("caption") or "").strip()
@@ -129,10 +140,11 @@ def main():
                              {"title": title_of(cap), "date": date}))
 
     JSON_PATH.write_text(
-        json.dumps({"username": username, "posts": posts, "kittens": kittens},
+        json.dumps({"username": username, "posts": posts, "decor": decor_out, "kittens": kittens},
                    ensure_ascii=False, indent=1) + "\n",
         encoding="utf-8")
-    print(f"フィード {len(posts)} 件 / 募集中（「{KEYWORD}」を含む）{len(kittens)} 件 を書き出しました（@{username}）")
+    print(f"フィード {len(posts)} 件 / 装飾 {len(decor_out)} 件 / "
+          f"募集中（「{KEYWORD}」を含む）{len(kittens)} 件 を書き出しました（@{username}）")
     return 0
 
 

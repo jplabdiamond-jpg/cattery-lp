@@ -625,12 +625,14 @@ matchMedia('(min-width:861px)').addEventListener('change',e=>{if(e.matches)setMe
       row.removeAttribute('data-ig-fallback');
     }
 
-    /* 本文まわりに散らした装飾写真。フィードと重複しないよう10枚目以降を使う */
+    /* 本文まわりに散らした装飾写真。どれを使うかは取得側で決めている
+       （募集投稿を避け、フィードに出ていない投稿を優先）。古い形式のJSONでも動くよう後方互換を残す */
     const slots=document.querySelectorAll('[data-ig-slot]');
-    if(all.length){
-      const extras=all.length>9?all.slice(9):all;
+    const decor=(data.decor||[]).filter(p=>p&&p.image);
+    const pool=decor.length?decor:(all.length>9?all.slice(9):all);
+    if(pool.length){
       slots.forEach((el,i)=>{
-        const p=extras[i%extras.length]; if(!p) return;
+        const p=pool[i%pool.length]; if(!p) return;
         const img=document.createElement('img');
         img.src=p.image; img.alt=''; img.loading='lazy'; img.decoding='async';
         el.querySelector('.img').replaceChildren(img);
