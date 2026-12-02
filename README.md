@@ -79,7 +79,14 @@ https://www.instagram.com/reel/YYYY/ | 動画 | 朝のじゃれ合い
 
 ## デプロイ
 
-`main` へのpushで GitHub Pages が自動更新されます（1〜2分）。
+`main` へのpushで Cloudflare Pages が自動ビルド・公開する（Git連携）。
+
+- ビルドコマンド: `bash scripts/build.sh`
+- 出力ディレクトリ: `dist`
+- アカウント: jp.lab.diamond@gmail.com / プロジェクト `cattery-lp`
+
+GitHub Pages も同じリポジトリを配信しているが、`/blog`・`/admin`・`/api` は
+Functionsが必要なため GitHub Pages 側では動かない（トップページのみ）。
 
 ## ブログ（Cloudflare Pages + D1 + R2）
 
