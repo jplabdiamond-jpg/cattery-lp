@@ -7,30 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&family=Zen+Old+Mincho:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/tokens.css">
 <style>
-:root{
-  --paper:#fdfbf5;
-  --paper-2:#f9f5ec;
-  --pistachio:#cbe5bb;
-  --pistachio-d:#4f7a3c;
-  --pistachio-soft:#eff8e8;
-  --pistachio-bg:#ebf6df;      /* セクション用：明るいピスタチオ */
-  --pink:#fbddd8;
-  --pink-d:#e8ada7;
-  --pink-soft:#fef2ef;
-  --pink-bg:#fef0ec;           /* セクション用：明るい淡ピンク */
-  /* セクション間：斜めの破れ（約30度めやすは全幅で高すぎるため、はっきり斜めに） */
-  --rise:170px;
-  --diagStraight:polygon(0 0,100% 0,100% calc(100% - var(--rise)),0 100%);
-  --diag:polygon(0 0,100% 0,
-    100% calc(100% - 153px),96.5% calc(100% - 138px),93% calc(100% - 148px),89.5% calc(100% - 132px),86% calc(100% - 134px),82.5% calc(100% - 115px),79% calc(100% - 123px),75.5% calc(100% - 114px),72% calc(100% - 102px),68.5% calc(100% - 110px),65% calc(100% - 95px),61.5% calc(100% - 101px),58% calc(100% - 82px),54.5% calc(100% - 84px),51% calc(100% - 69px),47.5% calc(100% - 77px),44% calc(100% - 65px),40.5% calc(100% - 65px),37% calc(100% - 49px),33.5% calc(100% - 58px),30% calc(100% - 41px),26.5% calc(100% - 42px),23% calc(100% - 26px),19.5% calc(100% - 34px),16% calc(100% - 22px),12.5% calc(100% - 26px),9% calc(100% - 8px),5.5% calc(100% - 11px),2% calc(100% - 4px),0 calc(100% - 2px));
-  --ink:#3c372f;
-  --ink-soft:#6d6456;
-  --white:#fffdf8;
-  --mincho:"Shippori Mincho",serif;
-  --mincho-2:"Zen Old Mincho",serif;
-  --en:"Cormorant Garamond",serif;
-}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 html{overflow-x:hidden}
@@ -313,7 +291,10 @@ a.kit{display:block;color:inherit;text-decoration:none}
 
 /* ===== blog ===== */
 .blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
-.post{cursor:pointer}
+a.post{display:block;color:inherit;text-decoration:none}
+.post .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.post-empty{grid-column:1/-1;text-align:center;font-size:13.5px;color:var(--ink-soft);line-height:2.1}
+.post-empty a{color:var(--pistachio-d);border-bottom:1px solid var(--pistachio)}
 .post .photo{--r:-1deg;margin-bottom:20px}
 .post:nth-child(2) .photo{--r:1deg}.post:nth-child(3) .photo{--r:-1.5deg}
 .post .photo .img{aspect-ratio:16/11}
@@ -322,16 +303,6 @@ a.kit{display:block;color:inherit;text-decoration:none}
 .post h3{font-family:var(--mincho);font-size:16px;letter-spacing:.06em;margin-top:6px;line-height:1.7}
 
 /* blog detail */
-.article{position:fixed;inset:0;z-index:300;background:var(--paper);overflow-y:auto;transform:translateY(100%);transition:transform .6s cubic-bezier(.6,0,.2,1);visibility:hidden}
-.article.open{transform:none;visibility:visible}
-.article .ah{aspect-ratio:21/9;display:flex;align-items:center;justify-content:center;color:var(--pistachio-d);font-family:var(--en);font-style:italic;
-  background:radial-gradient(circle at 40% 35%,var(--pistachio-soft),transparent 60%),linear-gradient(140deg,#f2efe2,#f4e3de)}
-.article .ab{max-width:720px;margin:0 auto;padding:56px 32px 100px}
-.article .ab .date{font-family:var(--en);font-style:italic;color:var(--ink-soft)}
-.article .ab h1{font-family:var(--mincho);font-weight:500;font-size:clamp(23px,3vw,32px);line-height:1.6;margin:8px 0 28px;letter-spacing:.08em}
-.article .ab p{color:#6c655b;margin-bottom:20px;font-size:15px;letter-spacing:.06em}
-.a-close{position:fixed;top:22px;right:26px;z-index:310;width:48px;height:48px;border-radius:50%;border:1px solid var(--ink);background:var(--paper);cursor:pointer;font-size:18px;display:none;align-items:center;justify-content:center}
-.a-close.show{display:flex}
 
 /* ===== contact ===== */
 .contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:10px}
@@ -571,25 +542,13 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   <div class="scat float sc-blog"><img src="cat9.webp" alt="" decoding="async" loading="lazy"></div>
   <div class="sheet"></div>
   <div class="wrap">
-    <div class="shead reveal"><span class="en">Blog &amp; News</span><h2>子猫たちの成長記録・お知らせ</h2><p>記事をクリックすると詳細ページが開きます（一覧 → 詳細デモ）。</p></div>
-    <div class="blog-grid">
-      <article class="post reveal" data-a="1"><div class="photo sway"><div class="img"><span class="lab en">photo</span></div></div><span class="date en">2026.11.18</span><span class="cat">子猫日記</span><h3>ノルウェージャンフォレストキャットの子猫、生後2ヶ月の様子</h3></article>
-      <article class="post reveal" data-a="2"><div class="photo sway" style="animation-delay:.3s"><div class="img"><span class="lab en">photo</span></div></div><span class="date en">2026.11.05</span><span class="cat">お迎えガイド</span><h3>はじめて猫を迎える方へ｜準備リスト</h3></article>
-      <article class="post reveal" data-a="3"><div class="photo sway" style="animation-delay:.6s"><div class="img"><span class="lab en">photo</span></div></div><span class="date en">2026.10.22</span><span class="cat">お知らせ</span><h3>年末年始の見学スケジュールについて</h3></article>
+    <div class="shead reveal"><span class="en">Blog &amp; News</span><h2>子猫たちの成長記録・お知らせ</h2><p>日々の様子やお迎えのご案内をお届けしています。</p></div>
+    <div class="blog-grid reveal" id="postGrid" data-post-fallback>
+      <p class="post-empty">記事はまだありません。<br>最新の様子は<a href="https://www.instagram.com/mememarufamily/" target="_blank" rel="noopener">Instagram</a>でご覧いただけます。</p>
     </div>
+    <div class="center reveal" style="margin-top:56px"><a href="/blog" class="thin-btn">ブログ一覧を見る</a></div>
   </div>
 </section>
-
-<!-- blog detail -->
-<div class="article" id="article">
-  <div class="ah">article main photo / movie</div>
-  <div class="ab"><div class="date en" id="aDate">2026.11.18</div><h1 id="aTitle">ノルウェージャンフォレストキャットの子猫、生後2ヶ月の様子</h1>
-    <p>これはブログ「一覧 → 詳細」の動きを確認するためのデモ記事です。実際には管理画面から投稿した記事がここに表示されます。</p>
-    <p>生後2ヶ月をむかえた子猫たち。離乳食にもすっかり慣れ、兄妹でのじゃれ合いが一日のほとんどを占めるようになりました。この時期の関わり方が、将来の人なつっこさに大きく影響します。</p>
-    <p>mememaru では毎日の様子を写真と短い動画で記録し、Instagramでも公開しています。</p>
-  </div>
-</div>
-<button class="a-close" id="aClose">✕</button>
 
 <!-- contact -->
 <section class="contact rip green" id="contact">
@@ -708,10 +667,40 @@ const onScroll=()=>{
 };
 addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll);}},{passive:true});
 onScroll();
-const art=document.getElementById('article'),aClose=document.getElementById('aClose');
-const data={1:{d:'2026.11.18',t:'ノルウェージャンフォレストキャットの子猫、生後2ヶ月の様子'},2:{d:'2026.11.05',t:'はじめて猫を迎える方へ｜準備リスト'},3:{d:'2026.10.22',t:'年末年始の見学スケジュールについて'}};
-document.querySelectorAll('.post').forEach(c=>c.addEventListener('click',()=>{const k=c.dataset.a;document.getElementById('aDate').textContent=data[k].d;document.getElementById('aTitle').textContent=data[k].t;art.classList.add('open');aClose.classList.add('show');document.body.style.overflow='hidden';}));
-aClose.addEventListener('click',()=>{art.classList.remove('open');aClose.classList.remove('show');document.body.style.overflow='';});
+/* 最新3件のブログ記事。/api/public/posts から取得し、無ければフォールバック表示のまま */
+(async()=>{
+  const grid=document.getElementById('postGrid'); if(!grid) return;
+  try{
+    const res=await fetch('/api/public/posts?limit=3',{cache:'no-cache'});
+    if(!res.ok) return;
+    const {posts}=await res.json();
+    if(!posts||!posts.length) return;
+    const frag=document.createDocumentFragment();
+    const rot=[-1,1,-1.5];
+    posts.forEach((p,i)=>{
+      const a=document.createElement('a');
+      a.className='post'; a.href='/blog/'+p.slug;
+      const ph=document.createElement('div');
+      ph.className='photo sway'; ph.style.setProperty('--r',rot[i%3]+'deg'); ph.style.animationDelay=(i*0.3).toFixed(1)+'s';
+      const box=document.createElement('div'); box.className='img';
+      if(p.cover){
+        const img=document.createElement('img');
+        img.src='/media/'+p.cover; img.alt=''; img.loading='lazy'; img.decoding='async';
+        box.appendChild(img);
+      }else{
+        const lab=document.createElement('span'); lab.className='lab en'; lab.textContent='photo'; box.appendChild(lab);
+      }
+      ph.appendChild(box); a.appendChild(ph);
+      const d=document.createElement('span'); d.className='date en';
+      d.textContent=(p.published_at||'').slice(0,10).replace(/-/g,'.');
+      const c=document.createElement('span'); c.className='cat'; c.textContent=p.category;
+      const h=document.createElement('h3'); h.textContent=p.title;
+      a.append(d,c,h); frag.appendChild(a);
+    });
+    grid.replaceChildren(frag);
+    grid.removeAttribute('data-post-fallback');
+  }catch(e){ /* 取得できなければフォールバック表示を維持 */ }
+})();
 </script>
 </body>
 </html>

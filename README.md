@@ -80,3 +80,45 @@ https://www.instagram.com/reel/YYYY/ | 動画 | 朝のじゃれ合い
 ## デプロイ
 
 `main` へのpushで GitHub Pages が自動更新されます（1〜2分）。
+
+## ブログ（Cloudflare Pages + D1 + R2）
+
+記事はクライアントが管理ダッシュボードから投稿する。制作側の作業は不要。
+
+| URL | 中身 |
+|---|---|
+| `/blog` | 記事一覧（サーバー側で描画。10件ごとにページ送り） |
+| `/blog/<slug>` | 記事詳細（canonical・OGP・JSON-LD付き） |
+| `/admin/` | 管理ダッシュボード（ログイン・記事の作成／編集／削除） |
+| `/api/public/posts?limit=3` | 公開済み記事。トップページの最新3件がこれを読む |
+| `/media/<key>` | R2に置いた記事の写真 |
+
+### 構成
+
+- **D1** `cattery-blog`（`42997357-a838-4246-9f00-f2736773d443`、APAC）— `posts` / `users` / `sessions`
+- **R2** `cattery-blog-media` — 記事の写真。キーは `posts/YYYY-MM/<乱数>.webp`
+- バインディングは `wrangler.toml` で指定（`DB` と `MEDIA`）。ダッシュボードでの設定は不要
+- `functions/` はリポジトリ直下。静的ファイルは `scripts/build.sh` で `dist/` に集める
+  （Pagesは「静的ルートの外にある functions/」をFunctionsとして扱うため）
+- `functions/_shared/` は先頭が `_` なのでルートにならない
+
+### パスワードの扱い
+
+制作側はクライアントのパスワードを一度も受け取らない。
+
+1. `users` に メールアドレスと `setup_token` を入れる
+2. `https://<サイト>/admin/?token=<setup_token>` をクライアントへ渡す
+3. クライアントが自分でパスワードを決める。`setup_token` はその場で破棄される
+
+保存するのは PBKDF2-SHA256（15万回）のハッシュのみ。セッションは `sessions` の乱数トークンを
+HttpOnly / Secure / SameSite=Lax のCookieで持つ（30日）。
+
+### ローカルでの確認
+
+```
+bash scripts/build.sh
+npx wrangler d1 execute cattery-blog --local --file schema/001_init.sql
+npx wrangler pages dev          # http://127.0.0.1:8788
+```
+
+ローカルのD1・R2は `.wrangler/state` に入る（本番には触れない）。

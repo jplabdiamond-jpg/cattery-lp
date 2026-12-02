@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+dist/
+.wrangler/
+node_modules/
+package-lock.json

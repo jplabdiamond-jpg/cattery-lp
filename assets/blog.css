@@ -1,0 +1,92 @@
+/* ブログ一覧・記事詳細の共通スタイル。配色と書体は assets/tokens.css に従う。 */
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--mincho);color:var(--ink);background-color:var(--paper);
+  line-height:2.05;letter-spacing:.09em;-webkit-font-smoothing:antialiased;position:relative;min-height:100vh}
+/* 古紙テクスチャ。LPのヒーローと同じく、淡い紙色を重ねて文字が読めるようにする */
+body::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(rgba(252,248,241,.87),rgba(252,248,241,.87)),
+             url('/bg.webp') top center/1400px auto repeat;
+  background-color:var(--paper)}
+a{color:inherit}
+img{max-width:100%;display:block}
+.en{font-family:var(--en);font-style:italic;letter-spacing:.16em}
+.wrap{max-width:860px;margin:0 auto;padding:0 24px}
+
+/* ヘッダー：LPと同じ見え方に揃える */
+header{position:sticky;top:0;z-index:100;background:rgba(253,251,245,.92);
+  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  box-shadow:0 1px 0 rgba(120,110,95,.1);padding:14px 0}
+header .bar{max-width:1180px;margin:0 auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+header .blogo{width:clamp(190px,20vw,240px);height:auto}
+header nav{display:flex;gap:26px;font-size:13px;letter-spacing:.1em}
+header nav a{text-decoration:none;color:var(--ink-soft);transition:color .25s}
+header nav a:hover{color:var(--pistachio-d)}
+@media(max-width:640px){
+  header nav{display:none}
+  header .blogo{width:180px}
+}
+
+/* ページ見出し */
+.phead{text-align:center;padding:72px 0 10px}
+.phead .en{display:block;font-size:15px;color:var(--pistachio-d);margin-bottom:12px}
+.phead h1{font-family:var(--mincho);font-weight:500;font-size:clamp(23px,3.4vw,33px);letter-spacing:.14em;line-height:1.8}
+.phead p{font-size:13.5px;color:var(--ink-soft);margin-top:16px}
+
+/* 一覧 */
+.list{display:grid;gap:34px;padding:46px 0 10px}
+.entry{display:grid;grid-template-columns:200px 1fr;gap:26px;align-items:start;
+  text-decoration:none;padding:18px;border-radius:2px;transition:background .3s,transform .3s}
+.entry:hover{background:var(--white);transform:translateY(-3px);
+  box-shadow:0 16px 34px rgba(75,69,61,.1),0 2px 6px rgba(75,69,61,.05)}
+.entry .thumb{background:var(--white);padding:7px;
+  box-shadow:0 10px 22px rgba(75,69,61,.1),0 2px 5px rgba(75,69,61,.05)}
+.entry .thumb .in{aspect-ratio:4/3;overflow:hidden;background:linear-gradient(135deg,var(--pistachio-soft),var(--pink-soft));
+  display:flex;align-items:center;justify-content:center}
+.entry .thumb img{width:100%;height:100%;object-fit:cover}
+.entry .thumb .ph{font-family:var(--en);font-style:italic;font-size:13px;color:var(--ink-soft);opacity:.7}
+.entry .date{font-family:var(--en);font-style:italic;font-size:13.5px;color:var(--ink-soft)}
+.entry .cat{display:inline-block;font-size:11px;letter-spacing:.14em;padding:3px 13px;border-radius:20px;
+  background:var(--pistachio-soft);color:var(--pistachio-d);margin-left:12px}
+.entry h2{font-weight:500;font-size:19px;letter-spacing:.1em;line-height:1.75;margin:12px 0 10px}
+.entry p{font-size:13.5px;color:var(--ink-soft);line-height:2}
+@media(max-width:640px){
+  .entry{grid-template-columns:1fr;gap:16px;padding:0 0 24px;border-bottom:1px solid rgba(120,110,95,.12)}
+  .entry:hover{background:none;transform:none;box-shadow:none}
+  .entry h2{font-size:17px}
+}
+
+.empty{text-align:center;color:var(--ink-soft);font-size:13.5px;line-height:2.2;padding:60px 0}
+
+/* ページ送り */
+.pager{display:flex;justify-content:center;gap:12px;padding:40px 0 0;font-size:13px;letter-spacing:.1em}
+.pager a,.pager span{text-decoration:none;padding:7px 15px;border-radius:20px;color:var(--ink-soft)}
+.pager a:hover{background:var(--white);color:var(--pistachio-d)}
+.pager .cur{background:var(--pistachio-soft);color:var(--pistachio-d)}
+
+/* 記事詳細 */
+article .meta{text-align:center;padding:66px 0 0}
+article .meta .date{font-family:var(--en);font-style:italic;font-size:14px;color:var(--ink-soft)}
+article .meta .cat{display:inline-block;font-size:11px;letter-spacing:.14em;padding:3px 13px;border-radius:20px;
+  background:var(--pistachio-soft);color:var(--pistachio-d);margin-left:12px}
+article h1{font-weight:500;font-size:clamp(21px,3.2vw,30px);letter-spacing:.12em;line-height:1.85;
+  text-align:center;margin:20px auto 0;max-width:700px}
+article .cover{background:var(--white);padding:10px;margin:40px auto 0;max-width:760px;width:fit-content;
+  box-shadow:0 16px 34px rgba(75,69,61,.12),0 2px 6px rgba(75,69,61,.05)}
+/* 縦長の写真でも1画面を埋め尽くさないよう高さで止める。切り抜かずに収める */
+article .cover img{max-height:min(560px,68vh);width:auto;max-width:100%;margin:0 auto}
+article .body{max-width:600px;margin:46px auto 0;font-size:15px;line-height:2.45;letter-spacing:.085em;color:#6c655b}
+article .body p{margin:0 0 26px}
+article .body p:last-child{margin-bottom:0}
+.sep{width:34px;height:1px;background:var(--pistachio);margin:54px auto 0}
+
+/* 戻る・次へ */
+.foot-nav{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:40px 0 0}
+.thin-btn{display:inline-block;font-size:12.5px;letter-spacing:.12em;color:var(--ink-soft);
+  text-decoration:none;padding:9px 22px;border:1px solid rgba(120,110,95,.25);border-radius:30px;
+  transition:background .3s,color .3s,border-color .3s}
+.thin-btn:hover{background:var(--white);color:var(--pistachio-d);border-color:var(--pistachio)}
+
+footer{text-align:center;padding:62px 0 50px;margin-top:40px;color:var(--ink-soft);font-size:12px;letter-spacing:.1em}
+footer .flogo{width:200px;margin:0 auto 16px}
+footer .cp{margin-top:18px;font-family:var(--en);font-style:italic}

@@ -1,0 +1,24 @@
+/* デザイントークン。index.html とブログ各ページで共有する唯一の出どころ。 */
+:root{
+  --paper:#fdfbf5;
+  --paper-2:#f9f5ec;
+  --pistachio:#cbe5bb;
+  --pistachio-d:#4f7a3c;
+  --pistachio-soft:#eff8e8;
+  --pistachio-bg:#ebf6df;      /* セクション用：明るいピスタチオ */
+  --pink:#fbddd8;
+  --pink-d:#e8ada7;
+  --pink-soft:#fef2ef;
+  --pink-bg:#fef0ec;           /* セクション用：明るい淡ピンク */
+  /* セクション間：斜めの破れ（約30度めやすは全幅で高すぎるため、はっきり斜めに） */
+  --rise:170px;
+  --diagStraight:polygon(0 0,100% 0,100% calc(100% - var(--rise)),0 100%);
+  --diag:polygon(0 0,100% 0,
+    100% calc(100% - 153px),96.5% calc(100% - 138px),93% calc(100% - 148px),89.5% calc(100% - 132px),86% calc(100% - 134px),82.5% calc(100% - 115px),79% calc(100% - 123px),75.5% calc(100% - 114px),72% calc(100% - 102px),68.5% calc(100% - 110px),65% calc(100% - 95px),61.5% calc(100% - 101px),58% calc(100% - 82px),54.5% calc(100% - 84px),51% calc(100% - 69px),47.5% calc(100% - 77px),44% calc(100% - 65px),40.5% calc(100% - 65px),37% calc(100% - 49px),33.5% calc(100% - 58px),30% calc(100% - 41px),26.5% calc(100% - 42px),23% calc(100% - 26px),19.5% calc(100% - 34px),16% calc(100% - 22px),12.5% calc(100% - 26px),9% calc(100% - 8px),5.5% calc(100% - 11px),2% calc(100% - 4px),0 calc(100% - 2px));
+  --ink:#3c372f;
+  --ink-soft:#6d6456;
+  --white:#fffdf8;
+  --mincho:"Shippori Mincho",serif;
+  --mincho-2:"Zen Old Mincho",serif;
+  --en:"Cormorant Garamond",serif;
+}

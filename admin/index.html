@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>記事の管理｜mememaru cattery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--mincho);color:var(--ink);background:var(--paper);line-height:1.9;letter-spacing:.06em;-webkit-font-smoothing:antialiased}
+.en{font-family:var(--en);font-style:italic}
+a{color:var(--pistachio-d)}
+header{background:rgba(253,251,245,.94);box-shadow:0 1px 0 rgba(120,110,95,.12);padding:14px 0;position:sticky;top:0;z-index:10}
+header .bar{max-width:1000px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+header img{width:168px;display:block}
+header .who{font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:14px}
+main{max-width:1000px;margin:0 auto;padding:36px 20px 90px}
+h1{font-weight:500;font-size:21px;letter-spacing:.1em;margin-bottom:6px}
+.lead{font-size:13px;color:var(--ink-soft);margin-bottom:26px}
+.card{background:var(--white);border:1px solid rgba(120,110,95,.14);border-radius:3px;padding:26px}
+label{display:block;font-size:12.5px;letter-spacing:.1em;color:var(--ink-soft);margin:0 0 7px}
+input[type=text],input[type=email],input[type=password],textarea,select{
+  width:100%;font-family:inherit;font-size:14.5px;line-height:1.95;color:var(--ink);
+  background:var(--paper);border:1px solid rgba(120,110,95,.26);border-radius:3px;padding:11px 13px;letter-spacing:.06em}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--pistachio);box-shadow:0 0 0 3px var(--pistachio-soft)}
+textarea{resize:vertical;min-height:300px}
+.field{margin-bottom:20px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.btn{font-family:inherit;font-size:13px;letter-spacing:.12em;padding:10px 24px;border-radius:30px;border:1px solid transparent;cursor:pointer;transition:.25s;text-decoration:none;display:inline-block}
+.btn.primary{background:var(--pistachio-d);color:#fff}
+.btn.primary:hover{opacity:.88}
+.btn.ghost{background:transparent;color:var(--ink-soft);border-color:rgba(120,110,95,.28)}
+.btn.ghost:hover{background:var(--paper-2);color:var(--pistachio-d);border-color:var(--pistachio)}
+.btn.danger{background:transparent;color:#b4524a;border-color:#e4bdb9}
+.btn.danger:hover{background:#fdf2f1}
+.btn:disabled{opacity:.5;cursor:default}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:26px}
+.msg{font-size:13px;padding:11px 15px;border-radius:3px;margin-bottom:18px;display:none}
+.msg.err{display:block;background:#fdf2f1;color:#9c463f;border:1px solid #e9cbc7}
+.msg.ok{display:block;background:var(--pistachio-soft);color:var(--pistachio-d);border:1px solid var(--pistachio)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid rgba(120,110,95,.14);vertical-align:middle}
+th{font-size:11.5px;letter-spacing:.12em;color:var(--ink-soft);font-weight:400}
+td .ttl{font-size:14.5px;letter-spacing:.08em}
+.pill{display:inline-block;font-size:11px;letter-spacing:.1em;padding:2px 11px;border-radius:20px}
+.pill.pub{background:var(--pistachio-soft);color:var(--pistachio-d)}
+.pill.draft{background:var(--paper-2);color:var(--ink-soft);border:1px solid rgba(120,110,95,.2)}
+.thumb{width:66px;height:50px;object-fit:cover;border-radius:2px;background:var(--paper-2)}
+.cover-box{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.cover-box img{width:150px;border:1px solid rgba(120,110,95,.18);border-radius:2px}
+.hint{font-size:11.5px;color:var(--ink-soft);margin-top:7px;line-height:1.8}
+.center{text-align:center}
+.narrow{max-width:420px;margin:60px auto}
+.hidden{display:none!important}
+.file-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+label.btn{cursor:pointer}
+@media(max-width:640px){ .row{grid-template-columns:1fr} th.opt,td.opt{display:none} }
+</style>
+</head>
+<body>
+
+<header><div class="bar">
+  <img src="/logo.webp" alt="MemeMaru Family">
+  <div class="who"><span id="who"></span><button class="btn ghost hidden" id="logout" type="button">ログアウト</button></div>
+</div></header>
+
+<main>
+  <div class="msg" id="msg"></div>
+
+  <!-- ログイン -->
+  <section id="view-login" class="hidden">
+    <div class="narrow card">
+      <h1 class="center">記事の管理</h1>
+      <p class="lead center">ご登録のメールアドレスでログインしてください。</p>
+      <form id="form-login">
+        <div class="field"><label for="li-email">メールアドレス</label>
+          <input type="email" id="li-email" autocomplete="username" required></div>
+        <div class="field"><label for="li-pass">パスワード</label>
+          <input type="password" id="li-pass" autocomplete="current-password" required></div>
+        <div class="center"><button class="btn primary" type="submit">ログイン</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 初回パスワード設定 -->
+  <section id="view-setup" class="hidden">
+    <div class="narrow card">
+      <h1 class="center">パスワードの設定</h1>
+      <p class="lead center" id="setup-lead"></p>
+      <form id="form-setup">
+        <div class="field"><label for="su-pass">新しいパスワード（10文字以上）</label>
+          <input type="password" id="su-pass" autocomplete="new-password" minlength="10" required></div>
+        <div class="field"><label for="su-pass2">確認のためもう一度</label>
+          <input type="password" id="su-pass2" autocomplete="new-password" minlength="10" required></div>
+        <div class="center"><button class="btn primary" type="submit">設定してはじめる</button></div>
+        <p class="hint center">このパスワードは制作側からは見えません。忘れた場合は再設定用のリンクをお送りします。</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- 一覧 -->
+  <section id="view-list" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px">
+      <div><h1>記事の一覧</h1><p class="lead" style="margin:0">公開した記事はトップページとブログ一覧に、新しい順で並びます。</p></div>
+      <button class="btn primary" id="new" type="button">新しい記事を書く</button>
+    </div>
+    <div class="card"><table>
+      <thead><tr><th style="width:84px"></th><th>タイトル</th><th class="opt" style="width:110px">カテゴリ</th>
+        <th style="width:92px">状態</th><th class="opt" style="width:106px">公開日</th><th style="width:150px"></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table><p class="hint hidden" id="list-empty">まだ記事がありません。「新しい記事を書く」から作成してください。</p></div>
+  </section>
+
+  <!-- 編集 -->
+  <section id="view-edit" class="hidden">
+    <h1 id="edit-title">新しい記事</h1>
+    <p class="lead">本文は1行あけると段落が変わります。</p>
+    <div class="card">
+      <div class="field"><label for="f-title">タイトル</label><input type="text" id="f-title" required></div>
+      <div class="row">
+        <div class="field"><label for="f-cat">カテゴリ</label>
+          <select id="f-cat"><option>子猫日記</option><option>お迎えガイド</option><option>お知らせ</option></select></div>
+        <div class="field"><label for="f-cover">見出し写真</label>
+          <div class="cover-box">
+            <label class="btn ghost" for="f-cover">写真を選ぶ</label>
+            <input type="file" id="f-cover" accept="image/jpeg,image/png,image/webp" class="file-input">
+            <span id="cover-name" class="hint" style="margin:0"></span>
+          </div>
+          <img id="cover-prev" class="hidden" alt="">
+          <p class="hint">スマホの写真をそのまま選べます。送信前に自動で軽くします。</p>
+        </div>
+      </div>
+      <div class="field"><label for="f-exc">一覧に出る説明文（空欄なら本文の冒頭を使います）</label>
+        <input type="text" id="f-exc" maxlength="120"></div>
+      <div class="field"><label for="f-body">本文</label><textarea id="f-body"></textarea></div>
+      <div class="actions">
+        <button class="btn primary" id="publish" type="button">公開する</button>
+        <button class="btn ghost" id="draft" type="button">下書きとして保存</button>
+        <button class="btn ghost" id="cancel" type="button">一覧へ戻る</button>
+        <span style="flex:1"></span>
+        <button class="btn danger hidden" id="del" type="button">この記事を削除</button>
+      </div>
+      <p class="hint" id="view-link"></p>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const views = ['login','setup','list','edit'];
+const show = (v) => views.forEach((n) => $('#view-'+n).classList.toggle('hidden', n !== v));
+const msg = (text, kind) => { const m = $('#msg'); m.textContent = text || ''; m.className = 'msg' + (text ? ' ' + kind : ''); if (text) scrollTo({top:0,behavior:'smooth'}); };
+
+const api = async (path, opts = {}) => {
+  const res = await fetch('/api' + path, { credentials: 'same-origin', ...opts });
+  let data = null;
+  try { data = await res.json(); } catch {}
+  if (!res.ok) throw new Error(data?.error || `通信に失敗しました (${res.status})`);
+  return data;
+};
+
+let current = null;   // 編集中の記事（新規は null）
+
+/* ===== 起動 ===== */
+(async () => {
+  const token = new URLSearchParams(location.search).get('token');
+  if (token) {
+    try {
+      const info = await api('/setup?token=' + encodeURIComponent(token));
+      $('#setup-lead').textContent = info.email + ' のパスワードを決めてください。';
+      show('setup');
+      return;
+    } catch (e) { msg(e.message, 'err'); }
+  }
+  const me = await api('/me').catch(() => ({ user: null }));
+  if (me.user) { await enter(me.user); } else { show('login'); }
+})();
+
+async function enter(user) {
+  $('#who').textContent = user.email;
+  $('#logout').classList.remove('hidden');
+  await loadList();
+  show('list');
+}
+
+/* ===== ログイン・設定 ===== */
+$('#form-login').addEventListener('submit', async (e) => {
+  e.preventDefault(); msg('');
+  try {
+    const r = await api('/login', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: $('#li-email').value, password: $('#li-pass').value }) });
+    $('#li-pass').value = '';
+    await enter(r.user);
+  } catch (err) { msg(err.message, 'err'); }
+});
+
+$('#form-setup').addEventListener('submit', async (e) => {
+  e.preventDefault(); msg('');
+  if ($('#su-pass').value !== $('#su-pass2').value) return msg('確認用のパスワードが一致しません', 'err');
+  try {
+    const token = new URLSearchParams(location.search).get('token');
+    const r = await api('/setup', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ token, password: $('#su-pass').value }) });
+    history.replaceState(null, '', '/admin/');
+    msg('パスワードを設定しました。', 'ok');
+    await enter({ email: r.email });
+  } catch (err) { msg(err.message, 'err'); }
+});
+
+$('#logout').addEventListener('click', async () => {
+  await api('/logout', { method: 'POST' }).catch(() => {});
+  location.href = '/admin/';
+});
+
+/* ===== 一覧 ===== */
+const fmt = (iso) => iso ? new Date(iso).toLocaleDateString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '—';
+
+async function loadList() {
+  const { posts } = await api('/posts');
+  const rows = $('#rows'); rows.textContent = '';
+  $('#list-empty').classList.toggle('hidden', posts.length > 0);
+  posts.forEach((p) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${p.cover ? `<img class="thumb" src="/media/${p.cover}" alt="">` : '<div class="thumb"></div>'}</td>
+      <td><div class="ttl"></div></td>
+      <td class="opt"></td>
+      <td><span class="pill ${p.status === 'published' ? 'pub' : 'draft'}">${p.status === 'published' ? '公開中' : '下書き'}</span></td>
+      <td class="opt">${fmt(p.published_at)}</td>
+      <td><button class="btn ghost" type="button">編集</button></td>`;
+    tr.querySelector('.ttl').textContent = p.title;        // タイトルは必ずテキストとして入れる
+    tr.querySelector('.opt').textContent = p.category;
+    tr.querySelector('button').addEventListener('click', () => openEditor(p.id));
+    rows.appendChild(tr);
+  });
+}
+
+$('#new').addEventListener('click', () => openEditor(null));
+$('#cancel').addEventListener('click', async () => { msg(''); await loadList(); show('list'); });
+
+/* ===== 編集 ===== */
+let coverKey = null;
+
+async function openEditor(id) {
+  msg(''); current = null; coverKey = null;
+  $('#cover-prev').classList.add('hidden'); $('#f-cover').value = ''; $('#cover-name').textContent = '';
+  $('#del').classList.toggle('hidden', !id);
+  $('#view-link').textContent = '';
+  if (id) {
+    const { post } = await api('/posts/' + id);
+    current = post;
+    $('#edit-title').textContent = '記事を編集';
+    $('#f-title').value = post.title; $('#f-cat').value = post.category;
+    $('#f-exc').value = post.excerpt; $('#f-body').value = post.body;
+    coverKey = post.cover || null;
+    if (coverKey) { $('#cover-prev').src = '/media/' + coverKey; $('#cover-prev').classList.remove('hidden'); }
+    if (post.status === 'published') {
+      $('#view-link').innerHTML = '公開中のページ: <a href="/blog/' + post.slug + '" target="_blank" rel="noopener">/blog/' + post.slug + '</a>';
+    }
+    $('#publish').textContent = post.status === 'published' ? '更新する' : '公開する';
+  } else {
+    $('#edit-title').textContent = '新しい記事';
+    $('#f-title').value = ''; $('#f-cat').value = '子猫日記'; $('#f-exc').value = ''; $('#f-body').value = '';
+    $('#publish').textContent = '公開する';
+  }
+  show('edit');
+}
+
+/* スマホの大きな写真をそのまま送らず、長辺1600pxのWebPに落としてから送る */
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+  const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+  canvas.getContext('2d').drawImage(bmp, 0, 0, w, h);
+  bmp.close();
+  const blob = await new Promise((r) => canvas.toBlob(r, 'image/webp', 0.82));
+  return blob || file;
+}
+
+$('#f-cover').addEventListener('change', async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  msg('写真を準備しています…', 'ok');
+  try {
+    const blob = await shrink(file);
+    const fd = new FormData(); fd.append('file', blob, 'cover.webp');
+    const r = await api('/upload', { method: 'POST', body: fd });
+    coverKey = r.key;
+    $('#cover-prev').src = r.url; $('#cover-prev').classList.remove('hidden');
+    $('#cover-name').textContent = '読み込み済み';
+    msg('写真を読み込みました。', 'ok');
+  } catch (err) { msg(err.message, 'err'); }
+});
+
+async function save(status) {
+  const title = $('#f-title').value.trim();
+  if (!title) return msg('タイトルを入力してください', 'err');
+  const payload = { title, category: $('#f-cat').value, excerpt: $('#f-exc').value.trim(),
+    body: $('#f-body').value, cover: coverKey, status };
+  const btns = document.querySelectorAll('#publish,#draft'); btns.forEach((b) => b.disabled = true);
+  try {
+    if (current) {
+      await api('/posts/' + current.id, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+    } else {
+      await api('/posts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+    }
+    await loadList(); show('list');
+    msg(status === 'published' ? '公開しました。サイトに反映されています。' : '下書きとして保存しました。', 'ok');
+  } catch (err) { msg(err.message, 'err'); }
+  finally { btns.forEach((b) => b.disabled = false); }
+}
+
+$('#publish').addEventListener('click', () => save('published'));
+$('#draft').addEventListener('click', () => save('draft'));
+
+$('#del').addEventListener('click', async () => {
+  if (!current) return;
+  if (!confirm('この記事を削除します。元に戻せません。よろしいですか？')) return;
+  try {
+    await api('/posts/' + current.id, { method: 'DELETE' });
+    await loadList(); show('list'); msg('記事を削除しました。', 'ok');
+  } catch (err) { msg(err.message, 'err'); }
+});
+</script>
+</body>
+</html>

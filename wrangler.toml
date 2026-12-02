@@ -1,0 +1,15 @@
+name = "cattery-lp"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+# 記事データ
+[[d1_databases]]
+binding = "DB"
+database_name = "cattery-blog"
+database_id = "42997357-a838-4246-9f00-f2736773d443"
+preview_database_id = "42997357-a838-4246-9f00-f2736773d443"
+
+# 記事の写真
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "cattery-blog-media"
