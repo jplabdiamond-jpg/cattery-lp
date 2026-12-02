@@ -18,7 +18,7 @@ TOKEN    = os.environ.get("IG_TOKEN", "").strip()
 IG_USER  = os.environ.get("IG_USER_ID", "17841447659095274").strip()  # @mememarufamily
 VERSION  = os.environ.get("IG_API_VERSION", "v23.0").strip()
 SCAN     = int(os.environ.get("IG_SCAN", "50"))    # 募集投稿を探すために遡る件数
-FEED_N   = int(os.environ.get("IG_LIMIT", "9"))    # フィードに出す枚数（デスクトップ3×3）
+FEED_N   = int(os.environ.get("IG_LIMIT", "13"))   # 取得して instagram.json に入れる枚数（フィード9枚＋装飾4枚）
 KIT_N    = int(os.environ.get("IG_KIT_LIMIT", "6"))  # 子猫カードの最大枚数
 # 打ち間違い（#ご家族様募集中 / #募集中 など）でも拾えるよう、ゆるく「募集」で判定する
 KEYWORD  = os.environ.get("IG_KIT_KEYWORD", "募集").strip()

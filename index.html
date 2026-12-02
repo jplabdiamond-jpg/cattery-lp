@@ -29,6 +29,8 @@ a{color:inherit;text-decoration:none}
 .photo{background:var(--white);padding:7px;box-shadow:0 14px 30px rgba(75,69,61,.11),0 2px 6px rgba(75,69,61,.05);position:relative;transition:transform .7s cubic-bezier(.2,.8,.3,1),box-shadow .7s}
 .photo .img{width:100%;height:100%;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;color:var(--pistachio-d);
   background:radial-gradient(circle at 38% 32%,var(--pistachio-soft),transparent 62%),radial-gradient(circle at 72% 76%,var(--pink-soft),transparent 58%),linear-gradient(140deg,#f2efe2,#f4e3de);}
+/* 枠に入る写真は常に枠いっぱい（子猫カード・フィード・ブログ・装飾すべて共通） */
+.photo .img img{width:100%;height:100%;object-fit:cover;display:block}
 .photo .img .lab{font-family:var(--en);font-style:italic;font-size:14px;color:var(--ink-soft);opacity:.7}
 .photo:hover{transform:translateY(-6px) rotate(0)!important;box-shadow:0 22px 44px rgba(75,69,61,.16)}
 .photo .cap{position:absolute;bottom:-26px;left:0;right:0;text-align:center;font-family:var(--en);font-style:italic;font-size:13px;color:var(--ink-soft)}
@@ -253,7 +255,6 @@ footer{position:relative;z-index:1}
 .kit .meta{font-size:12px;color:var(--ink-soft);letter-spacing:.06em}
 .kit .meta .nw{white-space:nowrap}
 a.kit{display:block;color:inherit;text-decoration:none}
-.kit .photo img{width:100%;height:100%;object-fit:cover;display:block}
 .kit .nm{line-height:1.6;min-height:61px}
 .kit .vid{position:absolute;right:14px;top:14px;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.88);display:flex;align-items:center;justify-content:center;pointer-events:none}
 .kit .vid::after{content:"";border-left:6px solid var(--ink);border-top:4px solid transparent;border-bottom:4px solid transparent;margin-left:2px}
@@ -284,7 +285,6 @@ a.kit{display:block;color:inherit;text-decoration:none}
   .ig-row .photo:nth-child(9){display:none}  /* 2カラムで余りが出ないよう9枚目は隠す */
 }
 .ig-row a.photo{display:block;color:inherit;text-decoration:none}
-.ig-row .photo img{width:100%;height:100%;object-fit:cover;display:block}
 .ig-row a.photo:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(75,69,61,.17),0 2px 6px rgba(75,69,61,.06)}
 .ig-row .photo .vid{position:absolute;right:12px;top:12px;width:19px;height:19px;border-radius:50%;background:rgba(255,255,255,.88);display:flex;align-items:center;justify-content:center;pointer-events:none}
 .ig-row .photo .vid::after{content:"";border-left:6px solid var(--ink);border-top:4px solid transparent;border-bottom:4px solid transparent;margin-left:2px}
@@ -292,7 +292,6 @@ a.kit{display:block;color:inherit;text-decoration:none}
 /* ===== blog ===== */
 .blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
 a.post{display:block;color:inherit;text-decoration:none}
-.post .photo img{width:100%;height:100%;object-fit:cover;display:block}
 .post-empty{grid-column:1/-1;text-align:center;font-size:13.5px;color:var(--ink-soft);line-height:2.1}
 .post-empty a{color:var(--pistachio-d);border-bottom:1px solid var(--pistachio)}
 .post .photo{--r:-1deg;margin-bottom:20px}
@@ -438,9 +437,9 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   <div class="sheet"></div>
   <div class="wrap">
     <div class="concept-collage reveal">
-      <div class="photo cc1 sway" style="--r:-3deg"><div class="img"><span class="lab en">photo</span></div></div>
-      <div class="photo cc2 sway" style="--r:4deg;animation-delay:.8s"><div class="img"><span class="lab en">photo</span></div></div>
-      <div class="photo cc3 sway" style="--r:5deg;animation-delay:1.4s"><div class="img"><span class="lab en">photo</span></div></div>
+      <div class="photo cc1 sway" style="--r:-3deg" data-ig-slot><div class="img"><span class="lab en">photo</span></div></div>
+      <div class="photo cc2 sway" style="--r:4deg;animation-delay:.8s" data-ig-slot><div class="img"><span class="lab en">photo</span></div></div>
+      <div class="photo cc3 sway" style="--r:5deg;animation-delay:1.4s" data-ig-slot><div class="img"><span class="lab en">photo</span></div></div>
     </div>
     <div class="concept-text reveal">
       <span class="en">What is mememaru</span>
@@ -470,7 +469,7 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
         <p>子猫ちゃんたちが繋いでくれるご縁と、その先に広がる幸せを、これからも大切にしていきたいと思っています。</p>
       </div>
       <div class="omoi-break reveal">
-        <div class="photo sway"><div class="img"><span class="lab en">photo</span></div></div>
+        <div class="photo sway" data-ig-slot><div class="img"><span class="lab en">photo</span></div></div>
         <div class="sep"></div>
       </div>
       <div class="reveal">
@@ -610,7 +609,8 @@ matchMedia('(min-width:861px)').addEventListener('change',e=>{if(e.matches)setMe
     if(!res.ok) return;
     const data=await res.json();
 
-    const posts=(data.posts||[]).filter(p=>p&&p.image).slice(0,9);
+    const all=(data.posts||[]).filter(p=>p&&p.image);
+    const posts=all.slice(0,9);
     if(row&&posts.length){
       const frag=document.createDocumentFragment();
       posts.forEach((p,i)=>{
@@ -620,6 +620,19 @@ matchMedia('(min-width:861px)').addEventListener('change',e=>{if(e.matches)setMe
       });
       row.replaceChildren(frag);
       row.removeAttribute('data-ig-fallback');
+    }
+
+    /* 本文まわりに散らした装飾写真。フィードと重複しないよう10枚目以降を使う */
+    const slots=document.querySelectorAll('[data-ig-slot]');
+    if(all.length){
+      const extras=all.length>9?all.slice(9):all;
+      slots.forEach((el,i)=>{
+        const p=extras[i%extras.length]; if(!p) return;
+        const img=document.createElement('img');
+        img.src=p.image; img.alt=''; img.loading='lazy'; img.decoding='async';
+        el.querySelector('.img').replaceChildren(img);
+        el.removeAttribute('data-ig-slot');
+      });
     }
 
     const kits=(data.kittens||[]).filter(p=>p&&p.image).slice(0,6);
