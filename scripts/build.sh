@@ -7,7 +7,7 @@ rm -rf dist
 mkdir -p dist
 
 shopt -s nullglob
-for f in *.html *.webp *.png *.ico *.txt *.json; do
+for f in *.html *.webp *.png *.svg *.ico *.txt *.json; do
   [ "$f" = "package.json" ] && continue
   [ "$f" = "package-lock.json" ] && continue
   cp "$f" dist/
