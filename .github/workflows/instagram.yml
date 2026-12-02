@@ -1,11 +1,9 @@
 name: Instagram フィード同期
 
-# 有効化するには schedule のコメントを外す。
-# IG_TOKEN（リポジトリのSecret）が未設定のあいだは、実行しても空振りで終わる。
 on:
-  # schedule:
-  #   - cron: '*/15 * * * *'   # 15分ごと（投稿後まもなくサイトに反映）
-  workflow_dispatch:           # 手動実行
+  schedule:
+    - cron: '*/15 * * * *'   # 15分ごと（投稿後まもなくサイトに反映）
+  workflow_dispatch:         # 手動実行
 
 permissions:
   contents: write
