@@ -81,9 +81,13 @@ https://www.instagram.com/reel/YYYY/ | 動画 | 朝のじゃれ合い
 
 `main` へのpushで Cloudflare Pages が自動ビルド・公開する（Git連携）。
 
-**コミットメッセージに `[skip ci]` を入れないこと。** Cloudflare Pages はこれを見て
+**コミットメッセージにスキップ指示のマーカーを入れないこと。** Cloudflare Pages はこれを見て
 ビルドをまるごと飛ばすため、Instagram同期のコミットに付けると投稿がサイトに反映されない
 （GitHub Pages では Actions だけskipされ公開は走っていたので、移行時に踏んだ）。
+
+マーカーは件名・本文のどこにあっても効く。**この話題について書くときも、マーカーそのものを
+コミットメッセージに綴らないこと**（実際に、マーカーを外す修正のコミットが同じ理由で
+スキップされ、修正が本番に届かなかった）。説明が必要なら README に書く。
 
 - ビルドコマンド: `bash scripts/build.sh`
 - 出力ディレクトリ: `dist`
