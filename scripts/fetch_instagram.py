@@ -1,25 +1,34 @@
 #!/usr/bin/env python3
 """Instagram の最新投稿を取得し、画像をリポジトリに保存して instagram.json を書き出す。
 
-Instagram API with Instagram Login (graph.instagram.com) を使う。
+Instagram API with Unified Login を使う。
+- ホストは graph.facebook.com（graph.instagram.com ではない）
+- トークンは システムユーザーアクセストークン（SUAT）。無期限なので更新不要
+- SUAT では /me がシステムユーザーを指すため、Instagramアカウントは ID で指定する
 - 対象は Business / Creator アカウントのみ（個人アカウントは API 非対応）
-- 自分のアカウントを自分のサイトに出すだけなら App Review は不要
 - media_url は期限切れになるため、必ず画像を落として自前で持つ
 """
-import json, os, sys, pathlib, urllib.request, urllib.parse, io
+import json, os, sys, pathlib, urllib.request, urllib.error, urllib.parse, io
 
-TOKEN = os.environ.get("IG_TOKEN", "").strip()
-LIMIT = int(os.environ.get("IG_LIMIT", "6"))
-OUT_DIR = pathlib.Path(os.environ.get("IG_OUT", "ig"))
+TOKEN    = os.environ.get("IG_TOKEN", "").strip()
+IG_USER  = os.environ.get("IG_USER_ID", "17841447659095274").strip()  # @mememarufamily
+VERSION  = os.environ.get("IG_API_VERSION", "v23.0").strip()
+LIMIT    = int(os.environ.get("IG_LIMIT", "6"))
+OUT_DIR  = pathlib.Path(os.environ.get("IG_OUT", "ig"))
 JSON_PATH = pathlib.Path("instagram.json")
-EDGE = 640          # タイル最大310px×2倍DPRをカバー
-QUALITY = 82
+EDGE, QUALITY = 640, 82          # タイル最大310px×2倍DPRをカバー
+
 
 def api(path, **params):
     params["access_token"] = TOKEN
-    url = f"https://graph.instagram.com/{path}?" + urllib.parse.urlencode(params)
-    with urllib.request.urlopen(url, timeout=30) as r:
-        return json.loads(r.read())
+    url = f"https://graph.facebook.com/{VERSION}/{path}?" + urllib.parse.urlencode(params)
+    try:
+        with urllib.request.urlopen(url, timeout=30) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "replace")[:400]
+        raise RuntimeError(f"{e.code} {path} → {detail}") from None
+
 
 def main():
     if not TOKEN:
@@ -27,9 +36,8 @@ def main():
         return 0
     from PIL import Image
 
-    me = api("me", fields="username")
-    username = me.get("username", "")
-    data = api("me/media",
+    username = api(IG_USER, fields="username").get("username", "")
+    data = api(f"{IG_USER}/media",
                fields="id,caption,media_type,media_url,permalink,thumbnail_url,timestamp",
                limit=LIMIT)
     items = data.get("data", [])
@@ -76,6 +84,7 @@ def main():
         encoding="utf-8")
     print(f"{len(posts)} 件を書き出しました（@{username}）")
     return 0
+
 
 if __name__ == "__main__":
     try:

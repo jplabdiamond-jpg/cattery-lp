@@ -1,13 +1,11 @@
 name: Instagram フィード同期
 
-# 【現状このワークフローは無効です】
-# 対象アカウントが個人アカウントのため、API経由のフィード取得はできません。
-# プロアカウント（ビジネス/クリエイター）に切り替えた場合にのみ有効になります。
-# そのときは下の schedule 行のコメントを外してください。
+# 有効化するには schedule のコメントを外す。
+# IG_TOKEN（リポジトリのSecret）が未設定のあいだは、実行しても空振りで終わる。
 on:
   # schedule:
   #   - cron: '*/15 * * * *'   # 15分ごと（投稿後まもなくサイトに反映）
-  workflow_dispatch:           # 手動実行のみ
+  workflow_dispatch:           # 手動実行
 
 permissions:
   contents: write
@@ -32,6 +30,8 @@ jobs:
       - name: 最新投稿を取得
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: '17841447659095274'   # @mememarufamily（秘密情報ではない）
+          IG_API_VERSION: v23.0
         run: python scripts/fetch_instagram.py
 
       - name: 変更があればコミット
@@ -46,26 +46,6 @@ jobs:
           git commit -m "Instagramフィードを更新 [skip ci]"
           git push
 
-      # 長期トークンは60日で失効するため、実行のたびに延長しておく。
-      # secrets は step の if では参照できないので、シェル内で判定する。
-      # トークンは環境変数で渡し、コマンドラインには展開しない（ログ流出の防止）。
-      - name: 長期トークンを延長
-        env:
-          IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          GH_TOKEN: ${{ secrets.ACTIONS_PAT }}
-        run: |
-          if [ -z "$IG_TOKEN" ]; then
-            echo "IG_TOKEN 未設定のためスキップ"
-            exit 0
-          fi
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::warning::ACTIONS_PAT が未設定のため自動延長できません。60日以内に手動でトークンを再発行してください。"
-            exit 0
-          fi
-          NEW=$(curl -sS -G https://graph.instagram.com/refresh_access_token --data-urlencode "grant_type=ig_refresh_token" --data-urlencode "access_token=$IG_TOKEN" | python3 -c "import sys,json;print(json.load(sys.stdin).get('access_token',''))")
-          if [ -n "$NEW" ]; then
-            printf '%s' "$NEW" | gh secret set IG_TOKEN --repo "$GITHUB_REPOSITORY"
-            echo "トークンを延長しました（有効期限が60日先に更新されます）"
-          else
-            echo "::warning::トークンの延長に失敗しました。手動で再発行してください。"
-          fi
+# トークン延長のステップは廃止した。統合ログインが発行する
+# システムユーザーアクセストークン（SUAT）は無期限のため、
+# 60日ごとの更新も ACTIONS_PAT の登録も不要になった。
