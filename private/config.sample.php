@@ -1,15 +1,15 @@
 <?php
-/* 接続設定のひな形。これをコピーして private/config.php を作る。
+/* 接続設定。このファイルをコピーして private/config.php を作り、パスワードを記入する。
    config.php は Git に含めない（.gitignore 済み）。 */
 
 return [
-    // Xserverのサーバーパネル「MySQL設定」で作成した値を入れる
+    // Xserver（サーバーID xs820407）で作成済みの値
     'db' => [
         'driver' => 'mysql',
-        'host'   => 'mysqlXXXX.xserver.jp',   // MySQL情報タブに表示されるホスト名
-        'name'   => 'xs820407_xxxx',
-        'user'   => 'xs820407_xxxx',
-        'pass'   => '',                        // 作成時に決めたパスワード
+        'host'   => 'localhost',          // サーバーパネル「MySQL情報」の表示どおり
+        'name'   => 'xs820407_cattery',
+        'user'   => 'xs820407_cattery',
+        'pass'   => 'ここにMySQLユーザーのパスワードを記入',
     ],
 
     // 問い合わせフォームの送信先

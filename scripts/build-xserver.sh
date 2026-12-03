@@ -20,6 +20,10 @@ mkdir -p "$OUT/private"
 cp -R private/lib "$OUT/private/"
 cp private/config.sample.php private/.htaccess "$OUT/private/"
 
+# 初回セットアップ用。使い終わったらサーバー上から削除する
+cp install.php "$OUT/"
+mkdir -p "$OUT/schema" && cp schema/mysql.sql "$OUT/schema/"
+
 # 記事の画像の置き場所。空でも作っておく
 mkdir -p "$OUT/uploads/posts"
 cp uploads/.htaccess "$OUT/uploads/"
