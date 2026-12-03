@@ -229,7 +229,7 @@ async function loadList() {
   posts.forEach((p) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td>${p.cover ? `<img class="thumb" src="/media/${p.cover}" alt="">` : '<div class="thumb"></div>'}</td>
+      <td>${p.cover ? `<img class="thumb" src="/${p.cover}" alt="">` : '<div class="thumb"></div>'}</td>
       <td><div class="ttl"></div></td>
       <td class="opt"></td>
       <td><span class="pill ${p.status === 'published' ? 'pub' : 'draft'}">${p.status === 'published' ? '公開中' : '下書き'}</span></td>
@@ -260,7 +260,7 @@ async function openEditor(id) {
     $('#f-title').value = post.title; $('#f-cat').value = post.category;
     $('#f-exc').value = post.excerpt; $('#f-body').value = post.body;
     coverKey = post.cover || null;
-    if (coverKey) { $('#cover-prev').src = '/media/' + coverKey; $('#cover-prev').classList.remove('hidden'); }
+    if (coverKey) { $('#cover-prev').src = '/' + coverKey; $('#cover-prev').classList.remove('hidden'); }
     if (post.status === 'published') {
       $('#view-link').innerHTML = '公開中のページ: <a href="/blog/' + post.slug + '" target="_blank" rel="noopener">/blog/' + post.slug + '</a>';
     }

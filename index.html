@@ -261,6 +261,23 @@ a.kit{display:block;color:inherit;text-decoration:none}
 .kit .nm{line-height:1.6;min-height:61px}
 .kit .vid{position:absolute;right:14px;top:14px;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.88);display:flex;align-items:center;justify-content:center;pointer-events:none}
 .kit .vid::after{content:"";border-left:6px solid var(--ink);border-top:4px solid transparent;border-bottom:4px solid transparent;margin-left:2px}
+.cform{max-width:700px;margin:40px auto 0;background:var(--white);padding:38px 34px;
+  box-shadow:0 14px 30px rgba(75,69,61,.08)}
+.cform label{display:block;font-size:12.5px;letter-spacing:.1em;color:var(--ink-soft);margin-bottom:18px}
+.cform .crow{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cform input[type=text],.cform input[type=email],.cform textarea{
+  width:100%;margin-top:7px;font-family:var(--mincho);font-size:14.5px;line-height:1.95;color:var(--ink);
+  background:var(--paper);border:1px solid rgba(120,110,95,.26);border-radius:3px;padding:11px 13px;letter-spacing:.06em}
+.cform input:focus,.cform textarea:focus{outline:none;border-color:var(--pistachio);box-shadow:0 0 0 3px var(--pistachio-soft)}
+.cform textarea{resize:vertical;min-height:150px}
+.cform .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.cform .cnote{font-size:12px;color:var(--ink-soft);line-height:2;margin:4px 0 22px}
+.cform button{background:none;cursor:pointer;font-family:var(--mincho)}
+.cform button:disabled{opacity:.5;cursor:default}
+.cmsg{margin-top:18px;text-align:center;font-size:13px;line-height:2;display:none}
+.cmsg.ok{display:block;color:var(--pistachio-d)}
+.cmsg.err{display:block;color:#a8544c}
+@media(max-width:640px){.cform{padding:28px 20px}.cform .crow{grid-template-columns:1fr;gap:0}}
 .kit-empty{grid-column:1/-1;text-align:center;font-size:13.5px;color:var(--ink-soft);letter-spacing:.06em;line-height:2.1}
 .kit-empty a{color:var(--pistachio-d);border-bottom:1px solid var(--pistachio)}
 
@@ -559,9 +576,21 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   <div class="wrap">
     <div class="shead reveal"><span class="en">Contact</span><h2>ご相談・見学のお申し込み</h2><p>どの窓口からでもお気軽に。通常1〜2日以内にご返信します。</p></div>
     <div class="contact-grid">
-      <div class="ch reveal"><div class="ic"><svg width="24" viewBox="0 0 24 24" fill="none" stroke="#4b453d" stroke-width="1.3"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h3>メール</h3><p>じっくり相談したい方に。24時間受付。</p><a href="#" class="thin-btn">フォームを開く</a></div>
+      <div class="ch reveal"><div class="ic"><svg width="24" viewBox="0 0 24 24" fill="none" stroke="#4b453d" stroke-width="1.3"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h3>メール</h3><p>じっくり相談したい方に。24時間受付。</p><a href="#form" class="thin-btn">フォームを開く</a></div>
       <div class="ch reveal"><div class="ic"><svg width="23" viewBox="0 0 24 24" fill="none" stroke="#4b453d" stroke-width="1.3"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#4b453d"/></svg></div><h3>Instagram DM</h3><p>投稿を見ながら、気軽に質問を。</p><a href="https://www.instagram.com/mememarufamily/" target="_blank" rel="noopener" class="thin-btn">DMを送る</a></div>
     </div>
+
+    <form class="cform reveal" id="form" novalidate>
+      <div class="crow">
+        <label>お名前<input type="text" name="name" autocomplete="name" required></label>
+        <label>メールアドレス<input type="email" name="email" autocomplete="email" required></label>
+      </div>
+      <label>お問い合わせ内容<textarea name="message" rows="6" required></textarea></label>
+      <label class="hp" aria-hidden="true">ご利用のサイト<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      <p class="cnote">いただいた内容は <span class="en">after@mememarufamily.jp</span> へ届きます。通常1〜2日以内にご返信します。</p>
+      <div class="center"><button class="thin-btn" type="submit" id="csend">送信する</button></div>
+      <p class="cmsg" id="cmsg" role="status"></p>
+    </form>
   </div>
 </section>
 
@@ -684,6 +713,28 @@ const onScroll=()=>{
 };
 addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll);}},{passive:true});
 onScroll();
+/* 問い合わせフォーム。内容はサーバー側でDBに残したうえでメール送信する */
+(()=>{
+  const form=document.getElementById('form'); if(!form) return;
+  const msg=document.getElementById('cmsg'), btn=document.getElementById('csend');
+  const show=(t,k)=>{ msg.textContent=t; msg.className='cmsg '+k; };
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault(); show('','');
+    const d=Object.fromEntries(new FormData(form).entries());
+    if(!d.name||!d.email||!d.message){ show('お名前・メールアドレス・お問い合わせ内容をご入力ください','err'); return; }
+    btn.disabled=true; btn.textContent='送信しています…';
+    try{
+      const res=await fetch('/api/contact',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});
+      const r=await res.json().catch(()=>({}));
+      if(!res.ok) throw new Error(r.error||'送信できませんでした');
+      form.reset();
+      show('お問い合わせを承りました。通常1〜2日以内にご返信いたします。','ok');
+    }catch(err){
+      show(err.message+'　お手数ですが after@mememarufamily.jp まで直接ご連絡ください。','err');
+    }finally{ btn.disabled=false; btn.textContent='送信する'; }
+  });
+})();
+
 /* 最新3件のブログ記事。/api/public/posts から取得し、無ければフォールバック表示のまま */
 (async()=>{
   const grid=document.getElementById('postGrid'); if(!grid) return;
@@ -702,7 +753,7 @@ onScroll();
       const box=document.createElement('div'); box.className='img';
       if(p.cover){
         const img=document.createElement('img');
-        img.src='/media/'+p.cover; img.alt=''; img.loading='lazy'; img.decoding='async';
+        img.src='/'+p.cover; img.alt=''; img.loading='lazy'; img.decoding='async';
         box.appendChild(img);
       }else{
         const lab=document.createElement('span'); lab.className='lab en'; lab.textContent='photo'; box.appendChild(lab);

@@ -1,0 +1,66 @@
+<?php
+declare(strict_types=1);
+$lib = __DIR__ . '/../private/lib';
+require_once $lib . '/db.php';
+require_once $lib . '/layout.php';
+
+$slug = (string)($_GET['slug'] ?? '');
+$post = db_one("SELECT * FROM posts
+                 WHERE slug = ? AND status='published' AND published_at IS NOT NULL", [$slug]);
+
+if (!$post) {
+    ob_start(); ?>
+<main class="wrap"><div class="phead"><span class="en">Not Found</span>
+  <h1>記事が見つかりませんでした</h1><p>削除されたか、URLが変わっている可能性があります。</p></div>
+  <div class="foot-nav"><a class="thin-btn" href="/blog">ブログ一覧へ</a><a class="thin-btn" href="/">トップページへ</a></div></main>
+<?php
+    render_page([
+        'status' => 404, 'noindex' => true,
+        'title'  => '記事が見つかりません｜mememaru cattery',
+        'body'   => ob_get_clean(),
+    ]);
+    exit;
+}
+
+$prev = db_one("SELECT slug, title FROM posts WHERE status='published' AND published_at < ?
+                 ORDER BY published_at DESC LIMIT 1", [$post['published_at']]);
+$next = db_one("SELECT slug, title FROM posts WHERE status='published' AND published_at > ?
+                 ORDER BY published_at ASC LIMIT 1", [$post['published_at']]);
+
+$ld = [
+    '@context' => 'https://schema.org', '@type' => 'BlogPosting',
+    'headline' => $post['title'],
+    'datePublished' => $post['published_at'], 'dateModified' => $post['updated_at'],
+    'mainEntityOfPage' => site_url() . '/blog/' . $post['slug'],
+    'author' => ['@type' => 'Organization', 'name' => 'mememaru cattery'],
+];
+if ($post['cover']) $ld['image'] = site_url() . '/' . $post['cover'];
+
+ob_start(); ?>
+<main class="wrap"><article>
+  <div class="meta"><span class="date en"><?= esc(fmt_date($post['published_at'])) ?></span><span class="cat"><?= esc($post['category']) ?></span></div>
+  <h1><?= esc($post['title']) ?></h1>
+<?php if ($post['cover']): ?>
+  <div class="cover"><img src="/<?= esc($post['cover']) ?>" alt="<?= esc($post['title']) ?>"></div>
+<?php endif; ?>
+  <div class="body">
+<?php foreach (to_paragraphs((string)$post['body']) as $para): ?>
+    <p><?= nl2br(esc($para)) ?></p>
+<?php endforeach; ?>
+  </div>
+  <div class="sep"></div>
+  <div class="foot-nav">
+<?php if ($next): ?><a class="thin-btn" href="/blog/<?= esc($next['slug']) ?>">← 新しい記事</a><?php endif; ?>
+    <a class="thin-btn" href="/blog">ブログ一覧</a>
+<?php if ($prev): ?><a class="thin-btn" href="/blog/<?= esc($prev['slug']) ?>">古い記事 →</a><?php endif; ?>
+  </div>
+</article></main>
+<?php
+render_page([
+    'title'       => $post['title'] . '｜mememaru cattery',
+    'description' => $post['excerpt'],
+    'canonical'   => site_url() . '/blog/' . $post['slug'],
+    'head'        => '<script type="application/ld+json">'
+                     . str_replace('<', '\\u003c', json_encode($ld, JSON_UNESCAPED_UNICODE)) . '</script>',
+    'body'        => ob_get_clean(),
+]);

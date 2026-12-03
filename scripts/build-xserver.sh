@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Xserver の public_html にそのまま置ける形に xserver/ へまとめ、zipも作る。
+# private/config.php（接続情報）は含めない。サーバー側で用意する。
+set -euo pipefail
+OUT=xserver
+rm -rf "$OUT" "$OUT.zip"
+mkdir -p "$OUT"
+
+shopt -s nullglob
+for f in *.html *.webp *.png *.svg *.ico *.txt *.json .htaccess; do
+  case "$f" in package.json|package-lock.json|_routes.json) continue;; esac
+  cp "$f" "$OUT/"
+done
+for d in ig assets admin api blog; do
+  [ -d "$d" ] && cp -R "$d" "$OUT/"
+done
+
+# 内部ライブラリ。接続情報のひな形だけ入れ、実体は入れない
+mkdir -p "$OUT/private"
+cp -R private/lib "$OUT/private/"
+cp private/config.sample.php private/.htaccess "$OUT/private/"
+
+# 記事の画像の置き場所。空でも作っておく
+mkdir -p "$OUT/uploads/posts"
+cp uploads/.htaccess "$OUT/uploads/"
+: > "$OUT/uploads/posts/.gitkeep"
+
+( cd "$OUT" && zip -qr "../$OUT.zip" . -x '.DS_Store' )
+echo "まとめました: $OUT/ と $OUT.zip"
+find "$OUT" -type f | wc -l | xargs echo "  ファイル数:"
+du -sh "$OUT.zip" | xargs echo "  zip:"

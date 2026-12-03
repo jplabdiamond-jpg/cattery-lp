@@ -4,3 +4,8 @@ dist/
 .wrangler/
 node_modules/
 package-lock.json
+private/config.php
+private/dev.sqlite
+xserver/
+xserver.zip
+uploads/posts/
