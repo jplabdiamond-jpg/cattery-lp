@@ -120,7 +120,7 @@ body.menu .hcta{opacity:0;pointer-events:none;transition:.3s}
 /* scattered hero photos */
 .heroWrap>.p{position:absolute;z-index:6;rotate:var(--r,0deg)}
 .hp1{width:290px;top:11%;left:5%;--r:-4deg}
-.hp2{width:400px;top:9%;right:-10%;--r:5deg}
+.hp2{width:400px;top:9%;right:-4%;--r:5deg}
 .hero .hcut{position:absolute;z-index:1;pointer-events:none}
 .hero .hp3w{width:296px;bottom:-110px;left:-2%}
 .hp3w .in{position:relative}
@@ -339,6 +339,45 @@ a.post{display:block;color:inherit;text-decoration:none}
 .ch h3{font-family:var(--mincho);font-size:18px;letter-spacing:.12em;margin-bottom:8px}
 .ch p{font-size:12px;color:var(--ink-soft);margin-bottom:18px;min-height:36px;letter-spacing:.05em}
 
+/* ===== お迎えのご相談バナー／見学の申し込み／追従ボタン ===== */
+/* 3か所で使い回す共通ピル。線だけの既存ボタンより強く、CTAとして拾わせる */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  font-family:var(--mincho);font-size:14px;letter-spacing:.14em;text-indent:.14em;line-height:1;
+  padding:17px 32px;border-radius:999px;border:1px solid var(--pistachio-d);
+  color:var(--pistachio-d);background:var(--white);white-space:nowrap;
+  transition:background .35s,color .35s,border-color .35s,box-shadow .35s}
+.pill svg{flex-shrink:0;stroke:currentColor}
+.pill:hover{background:var(--pistachio-d);color:#fff}
+.pill.fill{background:var(--pistachio-d);color:#fff;box-shadow:0 10px 24px rgba(79,122,60,.26)}
+.pill.fill:hover{background:#44692f;border-color:#44692f}
+
+.aban{display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center;
+  max-width:820px;margin:36px auto 0;scroll-margin-top:120px;padding:32px 36px;background:var(--white);
+  border:1px solid var(--pistachio);box-shadow:0 16px 34px rgba(75,69,61,.1);
+  transition:transform .45s,box-shadow .45s}
+.aban:hover{transform:translateY(-5px);box-shadow:0 26px 50px rgba(75,69,61,.15)}
+.aban:hover .pill{background:var(--pistachio-d);color:#fff}
+.aban .en{font-family:var(--en);font-style:italic;font-size:15px;letter-spacing:.2em;color:var(--pistachio-d);display:block;margin-bottom:8px}
+.aban h3{font-family:var(--mincho);font-size:19px;font-weight:500;letter-spacing:.1em;line-height:1.75;margin-bottom:10px}
+.aban p{font-size:12.5px;color:var(--ink-soft);line-height:2;letter-spacing:.05em}
+.aban .mail{display:inline-block;font-family:var(--en);font-size:15px;letter-spacing:.04em;color:var(--pistachio-d);margin-top:12px;border-bottom:1px solid var(--pistachio)}
+
+.visit{max-width:820px;margin:26px auto 0;padding:34px 36px;background:var(--white);
+  box-shadow:0 14px 30px rgba(75,69,61,.08);text-align:center}
+.visit .en{font-family:var(--en);font-style:italic;font-size:15px;letter-spacing:.2em;color:var(--pistachio-d);display:block;margin-bottom:8px}
+.visit h3{font-family:var(--mincho);font-size:19px;font-weight:500;letter-spacing:.1em;margin-bottom:10px}
+.visit>p{font-size:12.5px;color:var(--ink-soft);line-height:2;letter-spacing:.05em;margin-bottom:24px}
+.visit-btns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.visit-btns .pill{width:100%;font-size:13.5px;padding:17px 14px}
+.visit-note{font-size:11.5px;color:var(--ink-soft);line-height:1.95;letter-spacing:.04em;margin-top:18px}
+
+/* 追従ボタン。ヒーローを過ぎてから出し、問い合わせ節とフッターでは引っ込める */
+.scta{position:fixed;left:50%;bottom:26px;z-index:79;
+  transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+  transition:opacity .4s,transform .4s}
+.scta.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+body.menu .scta{opacity:0;pointer-events:none}
+
 /* ===== footer ===== */
 footer{text-align:center;padding:160px 0 50px;position:relative}
 footer .flogo{width:clamp(240px,32vw,340px);height:auto;margin:0 auto 14px;display:block}
@@ -364,7 +403,7 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   header.scrolled{padding:12px 20px}
   .hcta{font-size:11px;padding:8px 15px;letter-spacing:.1em;margin-left:auto}
   .hp1{width:248px;top:12%;left:-6%}
-  .hp2{width:293px;top:13%;right:-10%;--fl:18px}
+  .hp2{width:293px;top:13%;right:-5%;--fl:18px}
   .hero .hp3w{width:270px;bottom:-34px;left:-7%}
   .hp4{width:218px;bottom:6%;right:-4%}
   .heroWrap>.p img,.hp3w img{filter:drop-shadow(4px 7px 7px rgba(82,70,54,.3))}
@@ -380,8 +419,15 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   .sc-ig{width:135px;left:-3%;bottom:-26px}
   .sc-blog{width:80px;right:0;bottom:28px}
   .sc-contact{width:128px;left:-3%;bottom:22px}
+  .aban{grid-template-columns:1fr;gap:22px;padding:28px 22px;text-align:center}
+  .aban .pill{width:100%}
+  .visit{padding:28px 20px}
+  .visit-btns{grid-template-columns:1fr}
+  .scta{left:14px;right:86px;bottom:20px;transform:translateY(20px);display:flex}
+  .scta.show{transform:none}
+  .scta .pill{width:100%;font-size:13px;padding:16px 10px;letter-spacing:.08em;text-indent:.08em}
   .hp1{width:177px;top:13%;left:-5%}
-  .hp2{width:210px;top:15%;right:-11%;--fl:14px}
+  .hp2{width:210px;top:15%;right:-6%;--fl:14px}
   .hero .hp3w{width:189px;bottom:-26px;left:-10%}
   .hp4{width:156px;bottom:5%;right:-5%}
   .heroWrap>.p img,.hp3w img{filter:drop-shadow(3px 5px 5px rgba(82,70,54,.3))}
@@ -455,7 +501,7 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   <div class="scroll-cue en">Scroll</div>
 </section>
   <div class="p hp1" style="--dur:17s" data-speed="0.12"><img decoding="async" src="cat1.webp" alt="子猫"></div>
-  <div class="p hp2" style="--dur:19s;animation-delay:.6s" data-speed="0.2"><img decoding="async" src="cat2.webp" alt="猫"></div>
+  <div class="p hp2" style="--dur:19s;animation-delay:.6s" data-speed="0.2"><img decoding="async" src="hero-kitten.webp" alt="子猫"></div>
   <div class="p hp4" style="--dur:15s;animation-delay:.3s" data-speed="0.24"><img decoding="async" src="cat4.webp" alt="子猫"></div>
 </div>
 
@@ -583,8 +629,31 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   <div class="sheet"></div>
   <div class="wrap">
     <div class="shead reveal"><span class="en">Contact</span><h2>ご相談・見学のお申し込み</h2><p>どの窓口からでもお気軽に。通常1〜2日以内にご返信します。</p></div>
+
+    <!-- お迎え前後のご相談。クライアント指定の窓口（after@）へ直接つなぐバナー -->
+    <a class="aban reveal" id="after" href="mailto:after@mememarufamily.jp?subject=%E3%81%8A%E8%BF%8E%E3%81%88%E3%81%AB%E9%96%A2%E3%81%99%E3%82%8B%E3%81%94%E7%9B%B8%E8%AB%87">
+      <div>
+        <span class="en">Before &amp; After Care</span>
+        <h3>お迎え前のご相談・お迎え後のご相談</h3>
+        <p>はじめて猫を迎えるときの不安も、お迎えのあとの体調やごはんのことも。<br>猫は環境の変化に弱い生きものです。どんな小さなことでも、こちらへ。</p>
+        <span class="mail en">after@mememarufamily.jp</span>
+      </div>
+      <span class="pill"><svg width="19" viewBox="0 0 24 24" fill="none" stroke-width="1.4"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>メールで相談する</span>
+    </a>
+
+    <!-- 見学・お迎えの申し込みは掲載サイト側で受ける -->
+    <div class="visit reveal">
+      <span class="en">Visit &amp; Adoption</span>
+      <h3>子猫の見学申し込み・お迎え</h3>
+      <p>ご見学のお申し込みとお迎えの手続きは、<br>下記の掲載サイトから承っています。</p>
+      <div class="visit-btns">
+        <a class="pill" href="https://www.koneko-breeder.com/breeder_z289159.html" target="_blank" rel="noopener">みんなの子猫ブリーダー<svg width="15" viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        <a class="pill" href="https://www.koneko-navi.jp/breeder/1335" target="_blank" rel="noopener">子猫ブリーダーナビ<svg width="15" viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+      </div>
+      <p class="visit-note">※ お迎えに付帯する保険・補償の内容は掲載サイトごとに異なります。お申し込みの前に、各サイトにてご確認ください。</p>
+    </div>
     <div class="contact-grid">
-      <div class="ch reveal"><div class="ic"><svg width="24" viewBox="0 0 24 24" fill="none" stroke="#4b453d" stroke-width="1.3"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h3>メール</h3><p>じっくり相談したい方に。24時間受付。</p><a href="#form" class="thin-btn">フォームを開く</a></div>
+      <div class="ch reveal"><div class="ic"><svg width="24" viewBox="0 0 24 24" fill="none" stroke="#4b453d" stroke-width="1.3"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h3>お問い合わせフォーム</h3><p>メールが使いにくい方は、こちらから。</p><a href="#form" class="thin-btn">フォームを開く</a></div>
       <div class="ch reveal"><div class="ic"><svg width="23" viewBox="0 0 24 24" fill="none" stroke="#4b453d" stroke-width="1.3"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#4b453d"/></svg></div><h3>Instagram DM</h3><p>投稿を見ながら、気軽に質問を。</p><a href="https://www.instagram.com/mememarufamily/" target="_blank" rel="noopener" class="thin-btn">DMを送る</a></div>
     </div>
 
@@ -611,6 +680,8 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   <div class="info">子猫専門ブリーダー ／ 東京・〇〇区　｜　営業 10:00–18:00（見学は予約制）<br>動物取扱業 登録番号 第000000号　｜　TEL 000-0000-0000</div>
   <div class="cp en">© 2026 mememaru cattery</div>
 </footer>
+
+<div class="scta" id="scta"><a class="pill fill" href="#after"><svg width="19" viewBox="0 0 24 24" fill="none" stroke-width="1.4"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>お迎えに関するご相談</a></div>
 
 <div class="to-top" id="toTop"><svg width="16" viewBox="0 0 24 24" fill="none" stroke="#4b453d" stroke-width="1.8"><path d="M6 15l6-6 6 6"/></svg></div>
 
@@ -709,6 +780,16 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 const tt=document.getElementById('toTop');
 tt.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+/* 追従ボタン。問い合わせ節とフッターに入ったら引っ込める（同じ導線が画面内にあるため） */
+const scta=document.getElementById('scta');
+let ctaOff=false;
+const updCta=()=>scta.classList.toggle('show',scrollY>innerHeight*0.7&&!ctaOff);
+const ctaTargets=[document.getElementById('contact'),document.querySelector('footer')].filter(Boolean);
+const cio=new IntersectionObserver(es=>{
+  es.forEach(e=>{e.target.dataset.ctaIn=e.isIntersecting?'1':'';});
+  ctaOff=ctaTargets.some(t=>t.dataset.ctaIn==='1'); updCta();
+},{rootMargin:'0px 0px -12% 0px'});
+ctaTargets.forEach(t=>cio.observe(t));
 // scroll: 1リスナーに集約し rAF で間引き。パララックスは translate（合成のみ・レイアウトを起こさない）
 const par=[...document.querySelectorAll('[data-speed]')].map(el=>[el,parseFloat(el.dataset.speed)*-0.4]);
 let ticking=false;
@@ -716,6 +797,7 @@ const onScroll=()=>{
   const y=scrollY;
   hdr.classList.toggle('scrolled',y>40);
   tt.classList.toggle('show',y>500);
+  updCta();
   if(y<innerHeight*1.4)for(const[el,k]of par)el.style.translate='0 '+(y*k).toFixed(1)+'px';
   ticking=false;
 };
