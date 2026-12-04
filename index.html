@@ -347,6 +347,10 @@ a.post{display:block;color:inherit;text-decoration:none}
   color:var(--pistachio-d);background:var(--white);white-space:nowrap;
   transition:background .35s,color .35s,border-color .35s,box-shadow .35s}
 .pill svg{flex-shrink:0;stroke:currentColor}
+.ic-cat{width:23px;height:29px;flex-shrink:0;background:currentColor;
+  -webkit-mask:url('cat-mail.png') center/contain no-repeat;
+          mask:url('cat-mail.png') center/contain no-repeat}
+.pill.cat{padding-top:12px;padding-bottom:12px}
 .pill:hover{background:var(--pistachio-d);color:#fff}
 .pill.fill{background:var(--pistachio-d);color:#fff;box-shadow:0 10px 24px rgba(79,122,60,.26)}
 .pill.fill:hover{background:#44692f;border-color:#44692f}
@@ -425,7 +429,7 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   .visit-btns{grid-template-columns:1fr}
   .scta{left:14px;right:86px;bottom:20px;transform:translateY(20px);display:flex}
   .scta.show{transform:none}
-  .scta .pill{width:100%;font-size:13px;padding:16px 10px;letter-spacing:.08em;text-indent:.08em}
+  .scta .pill{width:100%;font-size:13px;padding:11px 10px;letter-spacing:.08em;text-indent:.08em}
   .hp1{width:177px;top:13%;left:-5%}
   .hp2{width:210px;top:15%;right:-6%;--fl:14px}
   .hero .hp3w{width:189px;bottom:-26px;left:-10%}
@@ -638,7 +642,7 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
         <p>はじめて猫を迎えるときの不安も、お迎えのあとの体調やごはんのことも。<br>猫は環境の変化に弱い生きものです。どんな小さなことでも、こちらへ。</p>
         <span class="mail en">after@mememarufamily.jp</span>
       </div>
-      <span class="pill"><svg width="19" viewBox="0 0 24 24" fill="none" stroke-width="1.4"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>メールで相談する</span>
+      <span class="pill cat"><span class="ic-cat" aria-hidden="true"></span>メールで相談する</span>
     </a>
 
     <!-- 見学・お迎えの申し込みは掲載サイト側で受ける -->
@@ -681,7 +685,7 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   <div class="cp en">© 2026 mememaru cattery</div>
 </footer>
 
-<div class="scta" id="scta"><a class="pill fill" href="#after"><svg width="19" viewBox="0 0 24 24" fill="none" stroke-width="1.4"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>お迎えに関するご相談</a></div>
+<div class="scta" id="scta"><a class="pill cat fill" href="#after"><span class="ic-cat" aria-hidden="true"></span>お迎えに関するご相談</a></div>
 
 <div class="to-top" id="toTop"><svg width="16" viewBox="0 0 24 24" fill="none" stroke="#4b453d" stroke-width="1.8"><path d="M6 15l6-6 6 6"/></svg></div>
 
