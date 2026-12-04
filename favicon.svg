@@ -1,13 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="mememaru cattery">
   <rect width="64" height="64" rx="14" fill="#fdfbf5"/>
-  <g fill="#4f7a3c">
-    <path d="M13.5 30 L11.5 7.5 L30 18.5 Z"/>
-    <path d="M50.5 30 L52.5 7.5 L34 18.5 Z"/>
-    <ellipse cx="32" cy="37.5" rx="20" ry="17.5"/>
-  </g>
-  <path d="M16.6 26.4 L15.4 13.8 L25.8 20.1 Z" fill="#e8ada7"/>
-  <path d="M47.4 26.4 L48.6 13.8 L38.2 20.1 Z" fill="#e8ada7"/>
-  <ellipse cx="23.6" cy="35.4" rx="3.4" ry="4.4" fill="#fdfbf5"/>
-  <ellipse cx="40.4" cy="35.4" rx="3.4" ry="4.4" fill="#fdfbf5"/>
-  <path d="M32 46.6 L28.2 42.2 L35.8 42.2 Z" fill="#e8ada7"/>
+
+  <path d="M8 6 L24 21 Q32 18.5 40 21 L56 6 L50 30 C54 41 46 55 32 55 C18 55 10 41 14 30 Z"
+ fill="none" stroke="#4f7a3c" stroke-width="5.4" stroke-linejoin="miter" stroke-miterlimit="4" stroke-linecap="round"/>
 </svg>
+

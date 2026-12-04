@@ -272,8 +272,16 @@ a.kit{display:block;color:inherit;text-decoration:none}
 .cform textarea{resize:vertical;min-height:150px}
 .cform .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .cform .cnote{font-size:12px;color:var(--ink-soft);line-height:2;margin:4px 0 22px}
-.cform button{background:none;cursor:pointer;font-family:var(--mincho)}
+/* 送信ボタンは本文より大きく、文字のまわりに余白を取った楕円にする */
+.cform button{background:none;cursor:pointer;font-family:var(--mincho);
+  font-size:15px;letter-spacing:.3em;text-indent:.3em;
+  padding:19px 64px;border-radius:999px;border:1px solid var(--pistachio);
+  color:var(--pistachio-d);line-height:1;
+  transition:background .3s,color .3s,border-color .3s,box-shadow .3s}
+.cform button:hover:not(:disabled){background:var(--pistachio-d);color:#fff;
+  border-color:var(--pistachio-d);box-shadow:0 10px 22px rgba(79,122,60,.22)}
 .cform button:disabled{opacity:.5;cursor:default}
+@media(max-width:640px){.cform button{padding:17px 48px;font-size:14.5px}}
 .cmsg{margin-top:18px;text-align:center;font-size:13px;line-height:2;display:none}
 .cmsg.ok{display:block;color:var(--pistachio-d)}
 .cmsg.err{display:block;color:#a8544c}
