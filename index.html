@@ -15,10 +15,12 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 html{overflow-x:hidden}
-@supports (overflow:clip){html,body{overflow-x:clip}}
 body{font-family:var(--mincho);color:var(--ink);
   background:linear-gradient(rgba(252,248,241,.8),rgba(252,248,241,.8)) top left/100% 100% no-repeat,url('bg.webp') top center/1400px auto repeat;
   background-color:var(--paper);line-height:2.05;letter-spacing:.09em;overflow-x:hidden;font-weight:400;-webkit-font-smoothing:antialiased;position:relative}
+/* clip はスクロールコンテナを作らないので、横にスワイプしても紙の外側が出ない。
+   body 側の overflow-x:hidden より後に置くこと（先に置くと上書きされる） */
+@supports (overflow:clip){html,body{overflow-x:clip}}
 /* paper texture */
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;mix-blend-mode:multiply;opacity:.26;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");}
