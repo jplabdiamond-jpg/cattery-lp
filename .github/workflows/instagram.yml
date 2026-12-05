@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '*/15 * * * *'   # 15分ごと（投稿後まもなくサイトに反映）
   workflow_dispatch:         # 手動実行
+    inputs:
+      force_deploy:
+        description: '更新がなくてもXserverへ配送する（接続確認用）'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -38,11 +43,14 @@ jobs:
         run: python scripts/fetch_instagram.py
 
       - name: 変更があればコミット
+        id: commit
         run: |
           if [ -z "$(git status --porcelain instagram.json ig)" ]; then
             echo "更新なし"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add instagram.json ig
@@ -51,6 +59,34 @@ jobs:
           # このワークフローは push では起動しないので、付ける必要もない。
           git commit -m "Instagramフィードを更新"
           git push
+
+      # 本番はXserver。リポジトリを更新しただけでは公開サイトは変わらないので、
+      # 取得できた写真とJSONをFTPSで送る。消す操作はしない（uploads/ や
+      # private/config.php など、サーバー側にしかないものを壊さないため）。
+      - name: Xserverへ配送
+        if: steps.commit.outputs.changed == 'true' || inputs.force_deploy
+        env:
+          FTP_HOST: ${{ secrets.XSERVER_FTP_HOST }}
+          FTP_USER: ${{ secrets.XSERVER_FTP_USER }}
+          FTP_PASS: ${{ secrets.XSERVER_FTP_PASS }}
+          FTP_DIR:  ${{ secrets.XSERVER_FTP_DIR }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          # パスワードが ps に出ないよう、コマンドは標準入力から渡す
+          lftp <<LFTP
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate true
+          set net:max-retries 3
+          set net:timeout 20
+          set cmd:fail-exit true
+          open -u "$FTP_USER","$FTP_PASS" "$FTP_HOST"
+          mirror --reverse --only-newer --no-perms --parallel=4 ig "$FTP_DIR/ig"
+          put -O "$FTP_DIR" instagram.json
+          bye
+          LFTP
+          echo "Xserverへの配送が完了しました"
 
 # トークン延長のステップは廃止した。統合ログインが発行する
 # システムユーザーアクセストークン（SUAT）は無期限のため、
