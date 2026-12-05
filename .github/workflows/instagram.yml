@@ -33,7 +33,7 @@ jobs:
           IG_LIMIT: '9'          # フィードに出す枚数（デスクトップ3×3）
           IG_DECOR: '4'          # 本文まわりに散らす装飾写真（募集投稿は避ける）
           IG_SCAN: '50'          # 募集投稿を探すために遡る件数
-          IG_KIT_LIMIT: '6'      # 子猫カードの最大枚数
+          IG_KIT_LIMIT: '10'      # 子猫カードの最大枚数
           IG_KIT_KEYWORD: 募集    # このキーワードを含む投稿だけ子猫カードに出す
         run: python scripts/fetch_instagram.py
 

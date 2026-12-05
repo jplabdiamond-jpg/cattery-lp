@@ -242,7 +242,10 @@ footer{position:relative;z-index:1}
 .contact{--deck:36px}
 .contact::after{filter:url(#torn) drop-shadow(0 6px 5px rgba(70,58,45,.26));transform:skewY(-3deg)}
 .contact::before{filter:url(#tornW5);transform:skewY(-3deg)}
-.kit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:56px 36px}
+/* 掲載枚数は募集中の子の数で変わる。端数の行が左に寄らないよう flex で中央寄せにする */
+.kit-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:56px 36px}
+.kit-grid>.kit{width:calc((100% - 72px)/3)}
+.kit-grid>.kit-empty{width:100%}
 .kit{text-align:center}
 .kit .photo{--r:-1.5deg}
 .kit:nth-child(2) .photo{--r:1.5deg}
@@ -250,6 +253,10 @@ footer{position:relative;z-index:1}
 .kit:nth-child(4) .photo{--r:1deg}
 .kit:nth-child(5) .photo{--r:-1.5deg}
 .kit:nth-child(6) .photo{--r:1deg}
+.kit:nth-child(7) .photo{--r:-1deg}
+.kit:nth-child(8) .photo{--r:1.5deg}
+.kit:nth-child(9) .photo{--r:1deg}
+.kit:nth-child(10) .photo{--r:-1.5deg}
 .kit .photo .img{aspect-ratio:4/5}
 .kit .status{display:inline-block;font-size:11px;letter-spacing:.14em;padding:3px 14px;border-radius:20px;margin-bottom:14px}
 .kit .status.open{background:var(--white);color:var(--pistachio-d)}
@@ -391,7 +398,8 @@ footer .fn{font-family:var(--mincho);font-size:15px;letter-spacing:.34em;color:v
 footer .fs{font-family:var(--en);font-style:italic;font-size:13px;color:var(--pistachio-d);margin:4px 0 24px;letter-spacing:.12em}
 footer .fnav{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;font-size:12.5px;letter-spacing:.12em;margin-bottom:22px}
 footer .fnav a{transition:.3s}footer .fnav a:hover{color:var(--pistachio-d)}
-footer .info{font-size:12px;color:var(--ink-soft);line-height:2;letter-spacing:.06em}
+footer .info{font-size:12px;color:var(--ink-soft);line-height:2;letter-spacing:.06em;padding:0 22px}
+footer .info .nw{white-space:nowrap}   /* 住所や登録番号が途中で切れないように */
 footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--ink-soft);margin-top:20px;letter-spacing:.1em}
 .to-top{position:fixed;right:28px;bottom:28px;width:50px;height:50px;border-radius:50%;background:var(--white);border:1px solid var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:80;opacity:0;pointer-events:none;transition:.4s}
 .to-top.show{opacity:1;pointer-events:auto}.to-top:hover{background:var(--pistachio);border-color:var(--pistachio)}
@@ -414,7 +422,8 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   .hp4{width:218px;bottom:6%;right:-4%}
   .heroWrap>.p img,.hp3w img{filter:drop-shadow(4px 7px 7px rgba(82,70,54,.3))}
   .concept .wrap{grid-template-columns:1fr;gap:60px}.concept-collage{height:360px;max-width:420px;margin:0 auto}
-  .kit-grid,.blog-grid,.voices .wrap,.contact-grid{grid-template-columns:1fr 1fr}
+  .blog-grid,.voices .wrap,.contact-grid{grid-template-columns:1fr 1fr}
+  .kit-grid>.kit{width:calc((100% - 36px)/2)}
 }
 @media(max-width:560px){
   .brand .blogo{width:235px}
@@ -437,7 +446,8 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   .hero .hp3w{width:189px;bottom:-26px;left:-10%}
   .hp4{width:156px;bottom:5%;right:-5%}
   .heroWrap>.p img,.hp3w img{filter:drop-shadow(3px 5px 5px rgba(82,70,54,.3))}
-  .kit-grid,.blog-grid,.voices .wrap,.contact-grid{grid-template-columns:1fr;gap:40px}
+  .blog-grid,.voices .wrap,.contact-grid{grid-template-columns:1fr;gap:40px}
+  .kit-grid{gap:40px}.kit-grid>.kit{width:100%}
   .kit .nm{min-height:0}
 }
 @media(max-width:420px){
@@ -501,7 +511,7 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
 
   <div class="wrap">
     <span class="en-top">mo-fu mo-fu, quietly</span>
-    <h1>もふもふと、<br><span class="tint">幸せな静かな</span>暮らし。</h1>
+    <h1>もふもふと<br><span class="tint">優しい静かな</span><br>幸せ暮らし</h1>
     <p class="sub">健康で、人のそばが好きな子猫たち。<br>毎日の小さな記録を、一枚ずつ並べて。</p>
   </div>
   <div class="scroll-cue en">Scroll</div>
@@ -569,7 +579,7 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   <div class="scat float sc-kit"><img src="cat6.webp" alt="" decoding="async" loading="lazy"></div>
   <div class="sheet"></div>
   <div class="wrap">
-    <div class="shead reveal"><span class="en">Our Kittens</span><h2>家族を募集している子猫</h2><p>募集中の子は随時更新しています。気になる子はお気軽にお問い合わせください。</p></div>
+    <div class="shead reveal"><span class="en">Our Kittens</span><h2>ご家族様を募集している子猫</h2><p>募集中の子は随時更新しています。気になる子はお気軽にお問い合わせください。</p></div>
     <div class="kit-grid reveal" id="kitGrid" data-kit-fallback>
       <p class="kit-empty">ただいま掲載の準備をしております。<br>最新の子猫の様子は<a href="https://www.instagram.com/mememarufamily/" target="_blank" rel="noopener">Instagram</a>でご覧いただけます。</p>
     </div>
@@ -653,8 +663,8 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
       <h3>子猫の見学申し込み・お迎え</h3>
       <p>ご見学のお申し込みとお迎えの手続きは、<br>下記の掲載サイトから承っています。</p>
       <div class="visit-btns">
-        <a class="pill" href="https://www.koneko-breeder.com/breeder_z289159.html" target="_blank" rel="noopener">みんなの子猫ブリーダー<svg width="15" viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
         <a class="pill" href="https://www.koneko-navi.jp/breeder/1335" target="_blank" rel="noopener">子猫ブリーダーナビ<svg width="15" viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        <a class="pill" href="https://www.koneko-breeder.com/breeder_z289159.html" target="_blank" rel="noopener">みんなの子猫ブリーダー<svg width="15" viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
       </div>
       <p class="visit-note">※ お迎えに付帯する保険・補償の内容は掲載サイトごとに異なります。お申し込みの前に、各サイトにてご確認ください。</p>
     </div>
@@ -683,7 +693,7 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
   <div class="fn">cattery</div>
   <div class="fs en">Healthy &amp; Happy Kittens</div>
   <div class="fnav"><a href="#about">わたしたち</a><a href="#kittens">子猫</a><a href="#voices">お客様の声</a><a href="#blog">ブログ</a><a href="#contact">お問い合わせ</a></div>
-  <div class="info">子猫専門ブリーダー ／ 東京・〇〇区　｜　営業 10:00–18:00（見学は予約制）<br>動物取扱業 登録番号 第000000号　｜　TEL 000-0000-0000</div>
+  <div class="info"><span class="nw">ノルウェージャンフォレストキャット専門キャッテリー</span> ／ <span class="nw">横浜市鶴見区</span>　｜　<span class="nw">営業時間 10:00〜16:00（見学は予約制）</span><br><span class="nw">動物取扱業登録番号 00-0237</span>　｜　<span class="nw">登録 2026/07/09</span>　｜　<span class="nw">有効期限 2031/07/08</span>　｜　<span class="nw">動物取扱責任者 金子 円</span></div>
   <div class="cp en">© 2026 mememaru cattery</div>
 </footer>
 
@@ -753,9 +763,9 @@ matchMedia('(min-width:861px)').addEventListener('change',e=>{if(e.matches)setMe
       });
     }
 
-    const kits=(data.kittens||[]).filter(p=>p&&p.image).slice(0,6);
+    const kits=(data.kittens||[]).filter(p=>p&&p.image).slice(0,10);
     if(grid&&kits.length){
-      const rot=[-1.5,1.5,-1,1,-1.5,1];
+      const rot=[-1.5,1.5,-1,1,-1.5,1,-1,1.5,1,-1.5];
       const frag=document.createDocumentFragment();
       kits.forEach((p,i)=>{
         const card=document.createElement('a');
