@@ -71,7 +71,10 @@ jobs:
           set net:timeout 20
           set cmd:fail-exit true
           open -u "$FTP_USER","$FTP_PASS" "$FTP_HOST"
-          mirror --reverse --no-perms --parallel=4 xserver "$FTP_DIR"
+          mirror --reverse --no-perms --parallel=4 --verbose=1 xserver "$FTP_DIR"
+          # 取り込み用トークンは mirror に任せず明示的に置く（確実に届かせるため）
+          mkdir -p -f "$FTP_DIR/private"
+          put -O "$FTP_DIR/private" xserver/private/sync_token.txt
           bye
           LFTP
           echo "配送が完了しました"

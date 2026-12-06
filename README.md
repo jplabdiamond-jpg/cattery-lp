@@ -124,7 +124,8 @@ GitHub Pages 側では動かない（トップページのみ）。Cloudflare Pa
 | `/blog/<slug>` | 記事詳細（canonical・OGP・JSON-LD付き） |
 | `/admin/` | 管理ダッシュボード |
 | `/api/public/posts?limit=3` | 公開済み記事。トップページの最新3件がこれを読む |
-| `/api/sync` | 記事ファイルの取り込み（`Authorization: Bearer <SYNC_TOKEN>`） |
+| `POST /api/sync` | 記事ファイルの取り込み（`Authorization: Bearer <SYNC_TOKEN>`） |
+| `GET /api/sync` | 取り込みの状態確認。トークンの出どころ・記事ファイル数を返す（値は返さない） |
 
 ### 予約公開
 

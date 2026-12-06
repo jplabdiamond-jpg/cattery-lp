@@ -41,5 +41,6 @@ match ("$method $route") {
     'GET public/posts'  => api_public_posts(),
     'POST contact'      => api_contact(),
     'POST sync'         => api_sync(),
+    'GET sync'          => api_sync_check(),
     default             => json_err(404, '該当するAPIがありません'),
 };

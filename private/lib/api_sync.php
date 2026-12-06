@@ -70,6 +70,28 @@ function sync_parse(string $raw): array {
     return [$meta, trim($body)];
 }
 
+/** 取り込みがなぜ通らないかを切り分けるための確認用。トークンの値は返さない。 */
+function api_sync_check(): void {
+    $f = __DIR__ . '/../sync_token.txt';
+    $cfgTok = '';
+    try { $cfgTok = trim((string)(cfg()['sync_token'] ?? '')); } catch (Throwable) {}
+    $raw = is_readable($f) ? (string)file_get_contents($f) : null;
+
+    json_out([
+        'token_file' => [
+            'path'     => 'private/sync_token.txt',
+            'exists'   => file_exists($f),
+            'readable' => is_readable($f),
+            'bytes'    => $raw === null ? null : strlen($raw),
+            'length'   => $raw === null ? null : strlen(trim($raw)),
+        ],
+        'config_sync_token' => ['set' => $cfgTok !== '', 'length' => strlen($cfgTok)],
+        'source'   => sync_token_want() === '' ? 'none' : ($raw !== null && trim($raw) !== '' ? 'file' : 'config'),
+        'articles' => count(glob(SYNC_DIR . '/*.md') ?: []),
+        'now'      => now_iso(),
+    ]);
+}
+
 function api_sync(): void {
     if (!sync_token_ok()) json_err(401, '取り込み用トークンが一致しません');
 
