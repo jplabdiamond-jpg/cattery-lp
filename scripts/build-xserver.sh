@@ -15,6 +15,13 @@ for d in ig assets admin api blog; do
   [ -d "$d" ] && cp -R "$d" "$OUT/"
 done
 
+# 記事ファイル。/api/sync がここを読んでMySQLへ取り込む（.htaccessで外からは見せない）
+if [ -d content ]; then
+  mkdir -p "$OUT/content"
+  cp -R content/posts "$OUT/content/"
+  [ -f content/.htaccess ] && cp content/.htaccess "$OUT/content/"
+fi
+
 # 内部ライブラリ。接続情報のひな形だけ入れ、実体は入れない
 mkdir -p "$OUT/private"
 cp -R private/lib "$OUT/private/"

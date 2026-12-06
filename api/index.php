@@ -9,6 +9,7 @@ require_once $lib . '/api_auth.php';
 require_once $lib . '/api_posts.php';
 require_once $lib . '/api_upload.php';
 require_once $lib . '/api_contact.php';
+require_once $lib . '/api_sync.php';
 
 set_exception_handler(function (Throwable $e): void {
     error_log('[api] ' . $e->getMessage());
@@ -39,5 +40,6 @@ match ("$method $route") {
     'POST upload'       => api_upload(),
     'GET public/posts'  => api_public_posts(),
     'POST contact'      => api_contact(),
+    'POST sync'         => api_sync(),
     default             => json_err(404, '該当するAPIがありません'),
 };

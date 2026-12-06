@@ -1,0 +1,99 @@
+name: 本番へ配送（Xserver）
+
+# main への push で本番サイトへ反映する。
+# instagram.json と ig/ は instagram.yml が自分で配送するので、ここでは対象外にする
+# （同じものを二重に送らないため）。
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'instagram.json'
+      - 'ig/**'
+      - 'README.md'
+  workflow_dispatch:
+    inputs:
+      sync_only:
+        description: 'ファイルは送らず、記事の取り込み（/api/sync）だけ実行する'
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-xserver
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xserverに置く形へまとめる
+        if: ${{ !inputs.sync_only }}
+        run: |
+          set -euo pipefail
+          bash scripts/build-xserver.sh
+          # 初回セットアップ用のファイルは本番へ送らない（使い終わって削除済みのため）
+          rm -f  xserver/install.php
+          rm -rf xserver/schema
+          # 接続情報はサーバー側にあるものを使う。ひな形も上書きの事故を避けて送らない
+          rm -f  xserver/private/config.sample.php
+
+      - name: FTPSで配送
+        if: ${{ !inputs.sync_only }}
+        env:
+          FTP_HOST: ${{ secrets.XSERVER_FTP_HOST }}
+          FTP_USER: ${{ secrets.XSERVER_FTP_USER }}
+          FTP_PASS: ${{ secrets.XSERVER_FTP_PASS }}
+          FTP_DIR:  ${{ secrets.XSERVER_FTP_DIR }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FTP_HOST:-}" ] || [ -z "${FTP_USER:-}" ] || [ -z "${FTP_DIR:-}" ]; then
+            echo "::error::XSERVER_FTP_HOST / USER / PASS / DIR のSecretが未登録です"
+            exit 1
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          # 消す操作はしない。uploads/（記事の写真）や private/config.php など、
+          # サーバー側にしかないものを壊さないため --delete は使わない。
+          # パスワードが ps に出ないよう、コマンドは標準入力から渡す
+          lftp <<LFTP
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate true
+          set net:max-retries 3
+          set net:timeout 20
+          set cmd:fail-exit true
+          open -u "$FTP_USER","$FTP_PASS" "$FTP_HOST"
+          mirror --reverse --no-perms --parallel=4 xserver "$FTP_DIR"
+          bye
+          LFTP
+          echo "配送が完了しました"
+
+      # 記事ファイルをMySQLへ取り込む。公開日時が未来の記事もここで入り、
+      # 時刻が来たら表示側の判定で自動的にサイトへ出る（毎日動かす処理は不要）。
+      - name: 記事を取り込む
+        env:
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
+          SITE_URL: https://mememarufamily.jp
+        run: |
+          set -euo pipefail
+          if [ -z "${SYNC_TOKEN:-}" ]; then
+            echo "::error::Secret SYNC_TOKEN が未登録です（private/config.php の sync_token と同じ値）"
+            exit 1
+          fi
+          code=$(curl -sS -o sync.json -w '%{http_code}' -X POST \
+                   -H "Authorization: Bearer $SYNC_TOKEN" \
+                   "$SITE_URL/api/sync")
+          cat sync.json; echo
+          if [ "$code" != "200" ]; then
+            echo "::error::取り込みに失敗しました（HTTP $code）"
+            exit 1
+          fi
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          d = json.load(open('sync.json'))
+          print("### 記事の取り込み結果\n")
+          print(f"- 記事ファイル: {d.get('total', 0)} 件")
+          print(f"- 新規: {d.get('created', 0)} / 更新: {d.get('updated', 0)} / 変更なし: {d.get('unchanged', 0)}")
+          for s in d.get('skipped', []):
+              print(f"- ⚠️ 取り込めませんでした: `{s['file']}` — {s['reason']}")
+          PY

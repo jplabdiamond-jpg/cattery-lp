@@ -84,6 +84,7 @@ function api_public_posts(): void {
     $rows = db_all(
         "SELECT slug, title, category, excerpt, cover, published_at
            FROM posts WHERE status = 'published' AND published_at IS NOT NULL
-          ORDER BY published_at DESC LIMIT $limit");   // $limit は上で整数に丸めている
+             AND published_at <= ?
+          ORDER BY published_at DESC LIMIT $limit", [now_iso()]);   // $limit は上で整数に丸めている
     json_out(['posts' => $rows], 200, ['Cache-Control' => 'public, max-age=60']);
 }

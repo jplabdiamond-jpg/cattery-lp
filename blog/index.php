@@ -7,12 +7,16 @@ require_once $lib . '/layout.php';
 const PER_PAGE = 10;
 
 $page  = max(1, (int)($_GET['p'] ?? 1));
+// 予約公開。published_at が未来の記事は時刻が来るまで出さない（文字列比較で足りるISO8601・UTC）
+$now = now_iso();
 $total = (int)(db_one("SELECT COUNT(*) AS n FROM posts
-                        WHERE status='published' AND published_at IS NOT NULL")['n'] ?? 0);
+                        WHERE status='published' AND published_at IS NOT NULL
+                          AND published_at <= ?", [$now])['n'] ?? 0);
 $offset = ($page - 1) * PER_PAGE;
 $posts = db_all("SELECT slug, title, category, excerpt, cover, published_at FROM posts
                   WHERE status='published' AND published_at IS NOT NULL
-                  ORDER BY published_at DESC LIMIT " . PER_PAGE . " OFFSET $offset");
+                    AND published_at <= ?
+                  ORDER BY published_at DESC LIMIT " . PER_PAGE . " OFFSET $offset", [$now]);
 $last = max(1, (int)ceil($total / PER_PAGE));
 
 ob_start(); ?>

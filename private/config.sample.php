@@ -17,6 +17,10 @@ return [
     // 送信元。受信側と同じドメインのアドレスにする（なりすまし判定を避けるため）
     'contact_from' => 'info@mememarufamily.jp',
 
+    // 記事ファイル（content/posts/*.md）の取り込み用トークン。
+    // GitHub の Secret SYNC_TOKEN と同じ値にする。長い乱数にすること（例: openssl rand -hex 32）
+    'sync_token' => '',
+
     'site_name' => 'mememaru cattery',
     'site_url'  => 'https://mememarufamily.jp',
 ];

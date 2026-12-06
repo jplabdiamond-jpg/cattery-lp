@@ -79,61 +79,113 @@ https://www.instagram.com/reel/YYYY/ | 動画 | 朝のじゃれ合い
 
 ## デプロイ
 
-`main` へのpushで Cloudflare Pages が自動ビルド・公開する（Git連携）。
+本番は **Xserver**（`mememarufamily.jp`）。`main` への push で
+`.github/workflows/deploy.yml` が動き、FTPSで配送したあと記事を取り込む。
+Macは不要で、どの会話からでも「修正 → push → 1〜2分で本番反映」になる。
 
-**コミットメッセージにスキップ指示のマーカーを入れないこと。** Cloudflare Pages はこれを見て
-ビルドをまるごと飛ばすため、Instagram同期のコミットに付けると投稿がサイトに反映されない
-（GitHub Pages では Actions だけskipされ公開は走っていたので、移行時に踏んだ）。
+| 段階 | 中身 |
+|---|---|
+| まとめる | `scripts/build-xserver.sh` が `xserver/` を作る（`install.php` と `schema/` は送らない） |
+| 配送 | `lftp` のFTPSで `xserver/` を `$XSERVER_FTP_DIR` へミラー。**消す操作はしない**（`uploads/` と `private/config.php` を守るため） |
+| 取り込み | `POST /api/sync` が `content/posts/*.md` をMySQLへ入れる |
 
-マーカーは件名・本文のどこにあっても効く。**この話題について書くときも、マーカーそのものを
-コミットメッセージに綴らないこと**（実際に、マーカーを外す修正のコミットが同じ理由で
-スキップされ、修正が本番に届かなかった）。説明が必要なら README に書く。
+必要なSecret（Settings → Secrets and variables → Actions）:
 
-- ビルドコマンド: `bash scripts/build.sh`
-- 出力ディレクトリ: `dist`
-- アカウント: jp.lab.diamond@gmail.com / プロジェクト `cattery-lp`
+| 名前 | 中身 |
+|---|---|
+| `XSERVER_FTP_HOST` / `_USER` / `_PASS` | FTPアカウント |
+| `XSERVER_FTP_DIR` | `public_html` にあたるパス |
+| `SYNC_TOKEN` | 記事取り込み用。`private/config.php` の `sync_token` と同じ値 |
+| `IG_TOKEN` | Instagram（`instagram.yml` が使う） |
 
-GitHub Pages も同じリポジトリを配信しているが、`/blog`・`/admin`・`/api` は
-Functionsが必要なため GitHub Pages 側では動かない（トップページのみ）。
+`instagram.json` と `ig/` の push では `deploy.yml` は動かない（`instagram.yml` が自分で配送するため、
+二重に送らないようにしている）。ファイルを触らず取り込みだけやり直したいときは、
+Actions から `deploy.yml` を手動実行して `sync_only` にチェックを入れる。
 
-## ブログ（Cloudflare Pages + D1 + R2）
+GitHub Pages も同じリポジトリを配信しているが、`/blog`・`/admin`・`/api` はPHPが必要なため
+GitHub Pages 側では動かない（トップページのみ）。Cloudflare Pages はPHPを実行できないので使わない。
 
-記事はクライアントが管理ダッシュボードから投稿する。制作側の作業は不要。
+## ブログ（PHP + MySQL）
+
+記事の出どころは2つあり、どちらも同じ `posts` テーブルに入る。
+
+| 出どころ | 誰が | 使い方 |
+|---|---|---|
+| 管理ダッシュボード `/admin/` | 金子様 | ログインして記事を作成・編集・削除 |
+| 記事ファイル `content/posts/*.md` | 制作側 | リポジトリに置いて push。`/api/sync` が取り込む |
 
 | URL | 中身 |
 |---|---|
-| `/blog` | 記事一覧（サーバー側で描画。10件ごとにページ送り） |
+| `/blog` | 記事一覧（10件ごとにページ送り） |
 | `/blog/<slug>` | 記事詳細（canonical・OGP・JSON-LD付き） |
-| `/admin/` | 管理ダッシュボード（ログイン・記事の作成／編集／削除） |
+| `/admin/` | 管理ダッシュボード |
 | `/api/public/posts?limit=3` | 公開済み記事。トップページの最新3件がこれを読む |
-| `/media/<key>` | R2に置いた記事の写真 |
+| `/api/sync` | 記事ファイルの取り込み（`Authorization: Bearer <SYNC_TOKEN>`） |
 
-### 構成
+### 予約公開
 
-- **D1** `cattery-blog`（`42997357-a838-4246-9f00-f2736773d443`、APAC）— `posts` / `users` / `sessions`
-- **R2** `cattery-blog-media` — 記事の写真。キーは `posts/YYYY-MM/<乱数>.webp`
-- バインディングは `wrangler.toml` で指定（`DB` と `MEDIA`）。ダッシュボードでの設定は不要
-- `functions/` はリポジトリ直下。静的ファイルは `scripts/build.sh` で `dist/` に集める
-  （Pagesは「静的ルートの外にある functions/」をFunctionsとして扱うため）
-- `functions/_shared/` は先頭が `_` なのでルートにならない
+表示側（`/blog`・`/blog/<slug>`・`/api/public/posts`）は
+`status='published' AND published_at <= 現在時刻` で絞っている。
+**公開日時が未来の記事は、時刻が来た瞬間から自動でサイトに出る。**
+PHPがリクエストごとに判定するので、毎日動かす処理（cron等）は要らない。
+
+60記事を1日3本ずつ出したいときは、60本すべてを一度 push すれば終わり。
+
+### 記事ファイルの書き方
+
+ファイル名がそのままURLのslugになる（半角英数・ハイフンのみ）。
+
+```
+content/posts/2026-12-08-nfc-kitten-first-week.md
+→ https://mememarufamily.jp/blog/2026-12-08-nfc-kitten-first-week
+```
+
+```markdown
+---
+title: 子猫をお迎えした最初の1週間、おうちで整えておきたいこと
+category: お迎えガイド          # 子猫日記 / お迎えガイド / お知らせ のいずれか
+publish: 2026-12-08 10:00       # 日本時間。時刻を省くと朝9時
+excerpt: 一覧に出る説明文（省略すると本文の先頭から作る）
+cover: uploads/posts/2026-12/kitten.webp   # 任意
+---
+本文。空行で段落が分かれる。
+
+## 見出し
+### 小見出し
+- 箇条書き
+```
+
+- 取り込みは**冪等**。何度 push しても結果は同じ。本文を直して push すれば上書きされる
+- **ファイルに無いslugの記事は触らない**。金子様がダッシュボードから書いた記事は消えない
+- `title` / `publish` / 本文が欠けているファイルは取り込まず、Actionsのサマリーに警告が出る
+- 記事を取り下げたいときは、ファイルを消すだけでは消えない（ダッシュボードから削除する）
+- `content/` と `*.md` は `.htaccess` で外から見えないようにしている
 
 ### パスワードの扱い
 
 制作側はクライアントのパスワードを一度も受け取らない。
 
-1. `users` に メールアドレスと `setup_token` を入れる
+1. `users` にメールアドレスと `setup_token` を入れる（`install.php` が行う）
 2. `https://<サイト>/admin/?token=<setup_token>` をクライアントへ渡す
 3. クライアントが自分でパスワードを決める。`setup_token` はその場で破棄される
 
-保存するのは PBKDF2-SHA256（15万回）のハッシュのみ。セッションは `sessions` の乱数トークンを
+保存するのは `password_hash()` のハッシュのみ。セッションは `sessions` の乱数トークンを
 HttpOnly / Secure / SameSite=Lax のCookieで持つ（30日）。
+
+### 構成
+
+- MySQL（MariaDB 10.11）`xs820407_cattery` — `posts` / `users` / `sessions` / `inquiries`
+- テーブル定義は `schema/mysql.sql`。接続情報は `private/config.php`（Gitに入れない）
+- 記事の写真は `uploads/posts/YYYY-MM/`。配送では消さない
+- `private/` と `uploads/` の実行は `.htaccess` で止めている
 
 ### ローカルでの確認
 
 ```
-bash scripts/build.sh
-npx wrangler d1 execute cattery-blog --local --file schema/001_init.sql
-npx wrangler pages dev          # http://127.0.0.1:8788
+cp private/config.sample.php private/config.php   # driver を sqlite、path を private/dev.sqlite に
+php -r 'require "private/lib/db.php"; foreach (explode(";", file_get_contents("schema/sqlite.sql")) as $s) if (trim($s)) db()->exec($s);'
+php -S 127.0.0.1:8080 -t . private/dev-router.php
+curl -X POST -H "Authorization: Bearer <sync_token>" "http://127.0.0.1:8080/api/sync?dry=1"
 ```
 
-ローカルのD1・R2は `.wrangler/state` に入る（本番には触れない）。
+`?dry=1` を付けると、書き込まずに取り込み結果だけ返す。

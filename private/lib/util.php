@@ -58,3 +58,57 @@ function to_paragraphs(string $body): array {
     $parts = preg_split('/\R{2,}/u', $body) ?: [];
     return array_values(array_filter(array_map('trim', $parts), fn($s) => $s !== ''));
 }
+
+/** 記事本文を描画する。素のテキストは段落に、`## ` などの印は見出し・箇条書きにする。
+    ダッシュボードから投稿された素のテキストはこれまでどおり段落になる。 */
+function render_body(string $body): string {
+    $out   = '';
+    $list  = null;                                   // 'ul' | 'ol' | null
+    $para  = [];
+
+    $flushPara = function () use (&$para, &$out): void {
+        if ($para) {
+            $out .= '<p>' . nl2br(esc(implode("\n", $para))) . "</p>\n";
+            $para = [];
+        }
+    };
+    $flushList = function () use (&$list, &$out): void {
+        if ($list) { $out .= "</$list>\n"; $list = null; }
+    };
+
+    foreach (preg_split('/\R/u', $body) ?: [] as $raw) {
+        $line = rtrim($raw);
+        $t    = trim($line);
+
+        if ($t === '') { $flushPara(); $flushList(); continue; }
+
+        if (preg_match('/^(#{2,3})\s+(.+)$/u', $t, $m)) {          // ## 見出し / ### 小見出し
+            $flushPara(); $flushList();
+            $tag = strlen($m[1]) === 2 ? 'h2' : 'h3';
+            $out .= "<$tag>" . esc(trim($m[2])) . "</$tag>\n";
+            continue;
+        }
+        if (preg_match('/^[-*]\s+(.+)$/u', $t, $m)) {              // - 箇条書き
+            $flushPara();
+            if ($list !== 'ul') { $flushList(); $out .= "<ul>\n"; $list = 'ul'; }
+            $out .= '<li>' . esc(trim($m[1])) . "</li>\n";
+            continue;
+        }
+        if (preg_match('/^\d+[.)]\s+(.+)$/u', $t, $m)) {           // 1. 番号付き
+            $flushPara();
+            if ($list !== 'ol') { $flushList(); $out .= "<ol>\n"; $list = 'ol'; }
+            $out .= '<li>' . esc(trim($m[1])) . "</li>\n";
+            continue;
+        }
+        if ($t === '---' || $t === '***') {                        // 区切り線
+            $flushPara(); $flushList();
+            $out .= "<div class=\"sep\"></div>\n";
+            continue;
+        }
+
+        if ($list) $flushList();
+        $para[] = $t;
+    }
+    $flushPara(); $flushList();
+    return $out;
+}

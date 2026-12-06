@@ -1,0 +1,7 @@
+# 記事ファイルは外から見せない（取り込みはサーバー内のPHPが読む）
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Deny from all
+</IfModule>

@@ -5,8 +5,10 @@ require_once $lib . '/db.php';
 require_once $lib . '/layout.php';
 
 $slug = (string)($_GET['slug'] ?? '');
+$now  = now_iso();                       // 予約公開。時刻が来ていない記事は404にする
 $post = db_one("SELECT * FROM posts
-                 WHERE slug = ? AND status='published' AND published_at IS NOT NULL", [$slug]);
+                 WHERE slug = ? AND status='published' AND published_at IS NOT NULL
+                   AND published_at <= ?", [$slug, $now]);
 
 if (!$post) {
     ob_start(); ?>
@@ -25,7 +27,8 @@ if (!$post) {
 $prev = db_one("SELECT slug, title FROM posts WHERE status='published' AND published_at < ?
                  ORDER BY published_at DESC LIMIT 1", [$post['published_at']]);
 $next = db_one("SELECT slug, title FROM posts WHERE status='published' AND published_at > ?
-                 ORDER BY published_at ASC LIMIT 1", [$post['published_at']]);
+                   AND published_at <= ?
+                 ORDER BY published_at ASC LIMIT 1", [$post['published_at'], $now]);
 
 $ld = [
     '@context' => 'https://schema.org', '@type' => 'BlogPosting',
@@ -43,11 +46,7 @@ ob_start(); ?>
 <?php if ($post['cover']): ?>
   <div class="cover"><img src="/<?= esc($post['cover']) ?>" alt="<?= esc($post['title']) ?>"></div>
 <?php endif; ?>
-  <div class="body">
-<?php foreach (to_paragraphs((string)$post['body']) as $para): ?>
-    <p><?= nl2br(esc($para)) ?></p>
-<?php endforeach; ?>
-  </div>
+  <div class="body"><?= render_body((string)$post['body']) ?></div>
   <div class="sep"></div>
   <div class="foot-nav">
 <?php if ($next): ?><a class="thin-btn" href="/blog/<?= esc($next['slug']) ?>">← 新しい記事</a><?php endif; ?>

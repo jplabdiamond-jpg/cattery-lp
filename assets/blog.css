@@ -78,6 +78,21 @@ article .cover img{max-height:min(560px,68vh);width:auto;max-width:100%;margin:0
 article .body{max-width:600px;margin:46px auto 0;font-size:15px;line-height:2.45;letter-spacing:.085em;color:#6c655b}
 article .body p{margin:0 0 26px}
 article .body p:last-child{margin-bottom:0}
+
+/* 記事本文の見出し・箇条書き。本文より一段強いが、h1より控えめに置く */
+article .body h2{font-weight:500;font-size:clamp(17px,2.2vw,19.5px);letter-spacing:.1em;line-height:1.95;
+  color:var(--ink);margin:52px 0 22px;padding-left:15px;border-left:2px solid var(--pistachio)}
+article .body h2:first-child{margin-top:0}
+article .body h3{font-weight:500;font-size:16px;letter-spacing:.09em;line-height:2;
+  color:var(--ink);margin:38px 0 16px}
+article .body h3::before{content:"—　";color:var(--pistachio)}
+article .body ul,article .body ol{margin:0 0 26px;padding-left:1.35em}
+article .body li{margin:0 0 9px}
+article .body ul{list-style:none;padding-left:0}
+article .body ul li{position:relative;padding-left:1.1em}
+article .body ul li::before{content:"";position:absolute;left:0;top:1.1em;
+  width:5px;height:5px;border-radius:50%;background:var(--pistachio)}
+article .body .sep{margin:40px auto}
 .sep{width:34px;height:1px;background:var(--pistachio);margin:54px auto 0}
 
 /* 戻る・次へ */
