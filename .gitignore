@@ -9,3 +9,4 @@ private/dev.sqlite
 xserver/
 xserver.zip
 uploads/posts/
+private/sync_token.txt

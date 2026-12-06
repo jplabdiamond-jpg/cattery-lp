@@ -89,13 +89,17 @@ Macは不要で、どの会話からでも「修正 → push → 1〜2分で本�
 | 配送 | `lftp` のFTPSで `xserver/` を `$XSERVER_FTP_DIR` へミラー。**消す操作はしない**（`uploads/` と `private/config.php` を守るため） |
 | 取り込み | `POST /api/sync` が `content/posts/*.md` をMySQLへ入れる |
 
+取り込み用トークンは、配送のたびに `deploy.yml` が Secret `SYNC_TOKEN` の値を
+`private/sync_token.txt` として置く。`private/` は `.htaccess` で外から読めないため
+サーバー側での手作業は要らない（`private/config.php` の `sync_token` は空のままでよい）。
+
 必要なSecret（Settings → Secrets and variables → Actions）:
 
 | 名前 | 中身 |
 |---|---|
 | `XSERVER_FTP_HOST` / `_USER` / `_PASS` | FTPアカウント |
 | `XSERVER_FTP_DIR` | `public_html` にあたるパス |
-| `SYNC_TOKEN` | 記事取り込み用。`private/config.php` の `sync_token` と同じ値 |
+| `SYNC_TOKEN` | 記事取り込み用。長い乱数（`openssl rand -hex 32`）。サーバー側へは配送時に自動で置かれる |
 | `IG_TOKEN` | Instagram（`instagram.yml` が使う） |
 
 `instagram.json` と `ig/` の push では `deploy.yml` は動かない（`instagram.yml` が自分で配送するため、

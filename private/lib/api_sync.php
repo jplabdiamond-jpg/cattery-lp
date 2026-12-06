@@ -16,8 +16,19 @@ require_once __DIR__ . '/api_posts.php';          // CATEGORIES
 const SYNC_DIR  = __DIR__ . '/../../content/posts';
 const SYNC_ZONE = 'Asia/Tokyo';                   // 記事ファイルの publish はJSTで書く
 
+/** 取り込み用トークン。配送のたびにActionsが置く private/sync_token.txt を優先し、
+    無ければ private/config.php の sync_token を使う（手で設定したい場合の受け皿）。 */
+function sync_token_want(): string {
+    $f = __DIR__ . '/../sync_token.txt';
+    if (is_file($f)) {
+        $v = trim((string)file_get_contents($f));
+        if ($v !== '') return $v;
+    }
+    return trim((string)(cfg()['sync_token'] ?? ''));
+}
+
 function sync_token_ok(): bool {
-    $want = (string)(cfg()['sync_token'] ?? '');
+    $want = sync_token_want();
     if ($want === '') return false;
 
     $got = '';

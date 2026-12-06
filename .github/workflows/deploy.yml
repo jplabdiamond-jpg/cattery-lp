@@ -29,9 +29,17 @@ jobs:
 
       - name: Xserverに置く形へまとめる
         if: ${{ !inputs.sync_only }}
+        env:
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
         run: |
           set -euo pipefail
+          if [ -z "${SYNC_TOKEN:-}" ]; then
+            echo "::error::Secret SYNC_TOKEN が未登録です"
+            exit 1
+          fi
           bash scripts/build-xserver.sh
+          # 取り込み用トークンを置く。private/ は .htaccess で外から読めない
+          printf '%s' "$SYNC_TOKEN" > xserver/private/sync_token.txt
           # 初回セットアップ用のファイルは本番へ送らない（使い終わって削除済みのため）
           rm -f  xserver/install.php
           rm -rf xserver/schema

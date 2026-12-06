@@ -18,7 +18,9 @@ return [
     'contact_from' => 'info@mememarufamily.jp',
 
     // 記事ファイル（content/posts/*.md）の取り込み用トークン。
-    // GitHub の Secret SYNC_TOKEN と同じ値にする。長い乱数にすること（例: openssl rand -hex 32）
+    // 通常は空のままでよい。配送のたびに deploy.yml が Secret SYNC_TOKEN の値を
+    // private/sync_token.txt として置き、そちらが優先される。
+    // 手動で固定したいときだけ、ここに長い乱数を書く（例: openssl rand -hex 32）
     'sync_token' => '',
 
     'site_name' => 'mememaru cattery',
