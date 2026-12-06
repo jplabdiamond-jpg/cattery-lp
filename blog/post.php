@@ -14,7 +14,7 @@ if (!$post) {
     ob_start(); ?>
 <main class="wrap"><div class="phead"><span class="en">Not Found</span>
   <h1>記事が見つかりませんでした</h1><p>削除されたか、URLが変わっている可能性があります。</p></div>
-  <div class="foot-nav"><a class="thin-btn" href="/blog">ブログ一覧へ</a><a class="thin-btn" href="/">トップページへ</a></div></main>
+  <div class="foot-nav"><a class="thin-btn" href="/blog/">ブログ一覧へ</a><a class="thin-btn" href="/">トップページへ</a></div></main>
 <?php
     render_page([
         'status' => 404, 'noindex' => true,
@@ -50,7 +50,7 @@ ob_start(); ?>
   <div class="sep"></div>
   <div class="foot-nav">
 <?php if ($next): ?><a class="thin-btn" href="/blog/<?= esc($next['slug']) ?>">← 新しい記事</a><?php endif; ?>
-    <a class="thin-btn" href="/blog">ブログ一覧</a>
+    <a class="thin-btn" href="/blog/">ブログ一覧</a>
 <?php if ($prev): ?><a class="thin-btn" href="/blog/<?= esc($prev['slug']) ?>">古い記事 →</a><?php endif; ?>
   </div>
 </article></main>

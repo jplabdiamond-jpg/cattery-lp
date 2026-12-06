@@ -39,7 +39,7 @@ ob_start(); ?>
 <?php if ($last > 1): ?>
   <nav class="pager">
 <?php for ($n = 1; $n <= $last; $n++): ?>
-<?php if ($n === $page): ?><span class="cur"><?= $n ?></span><?php else: ?><a href="/blog<?= $n === 1 ? '' : '?p=' . $n ?>"><?= $n ?></a><?php endif; ?>
+<?php if ($n === $page): ?><span class="cur"><?= $n ?></span><?php else: ?><a href="/blog/<?= $n === 1 ? '' : '?p=' . $n ?>"><?= $n ?></a><?php endif; ?>
 <?php endfor; ?>
   </nav>
 <?php endif; ?>
@@ -52,6 +52,6 @@ ob_start(); ?>
 render_page([
     'title'       => 'ブログ｜mememaru cattery',
     'description' => '子猫たちの成長記録、お迎えのご案内、猫舎からのお知らせ。',
-    'canonical'   => site_url() . '/blog' . ($page === 1 ? '' : '?p=' . $page),
+    'canonical'   => site_url() . '/blog/' . ($page === 1 ? '' : '?p=' . $page),
     'body'        => ob_get_clean(),
 ]);

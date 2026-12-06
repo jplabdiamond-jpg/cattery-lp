@@ -7,7 +7,7 @@ const NAV = [
     ['/#about',   'わたしたち'],
     ['/#kittens', '子猫'],
     ['/#voices',  'お客様の声'],
-    ['/blog',     'ブログ'],
+    ['/blog/',    'ブログ'],
     ['/#ig',      'Instagram'],
 ];
 
