@@ -11,14 +11,15 @@ Options -Indexes
   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
   RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
 
-  # PHPがCGI実行のため Authorization ヘッダーがPHPへ渡らない。環境変数に写す
-  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
-
-  # API はすべて api/index.php が受ける
-  RewriteRule ^api/(.*)$ api/index.php?_r=$1 [L,QSA]
+  # API はすべて api/index.php が受ける。
+  # PHPがCGI実行のため Authorization がPHPへ渡らないので、ここで環境変数に写す
+  # （全リクエストに別ルールを挟むとディレクトリ補完の順序が変わり /blog が壊れる）
+  RewriteRule ^api/(.*)$ api/index.php?_r=$1 [L,QSA,E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
   # ブログ
   RewriteRule ^blog/?$            blog/index.php [L,QSA]
+  # 実在するファイル（blog/index.php など）はスラッグ扱いしない
+  RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule ^blog/([A-Za-z0-9._-]+)/?$ blog/post.php?slug=$1 [L,QSA]
 </IfModule>
 
