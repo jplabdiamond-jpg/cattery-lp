@@ -13,8 +13,9 @@ on:
 permissions:
   contents: write
 
+# deploy.yml と同じFTPアカウントを使うため、同じグループで順番に流す
 concurrency:
-  group: instagram-sync
+  group: xserver-ftp
   cancel-in-progress: false
 
 jobs:
@@ -78,11 +79,13 @@ jobs:
           set ftp:ssl-force true
           set ftp:ssl-protect-data true
           set ssl:verify-certificate true
-          set net:max-retries 3
-          set net:timeout 20
+          set net:max-retries 6
+          set net:timeout 40
+          set net:connection-limit 1
+          set ftp:prefer-epsv false
           set cmd:fail-exit true
           open -u "$FTP_USER","$FTP_PASS" "$FTP_HOST"
-          mirror --reverse --only-newer --no-perms --parallel=4 ig "$FTP_DIR/ig"
+          mirror --reverse --only-newer --no-perms ig "$FTP_DIR/ig"
           put -O "$FTP_DIR" instagram.json
           bye
           LFTP
