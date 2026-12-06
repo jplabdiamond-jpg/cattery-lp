@@ -93,6 +93,10 @@ Macは不要で、どの会話からでも「修正 → push → 1〜2分で本�
 `private/sync_token.txt` として置く。`private/` は `.htaccess` で外から読めないため
 サーバー側での手作業は要らない（`private/config.php` の `sync_token` は空のままでよい）。
 
+認証は **`X-Sync-Token` ヘッダー**で送る。XserverはPHPがCGI実行のため
+`Authorization` ヘッダーがPHPまで届かない（`.htaccess` で環境変数に写してはいるが、
+確実な独自ヘッダーを本線にしている）。
+
 必要なSecret（Settings → Secrets and variables → Actions）:
 
 | 名前 | 中身 |
@@ -124,7 +128,7 @@ GitHub Pages 側では動かない（トップページのみ）。Cloudflare Pa
 | `/blog/<slug>` | 記事詳細（canonical・OGP・JSON-LD付き） |
 | `/admin/` | 管理ダッシュボード |
 | `/api/public/posts?limit=3` | 公開済み記事。トップページの最新3件がこれを読む |
-| `POST /api/sync` | 記事ファイルの取り込み（`Authorization: Bearer <SYNC_TOKEN>`） |
+| `POST /api/sync` | 記事ファイルの取り込み（`X-Sync-Token: <SYNC_TOKEN>`） |
 | `GET /api/sync` | 取り込みの状態確認。トークンの出どころ・記事ファイル数を返す（値は返さない） |
 
 ### 予約公開

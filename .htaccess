@@ -11,6 +11,9 @@ Options -Indexes
   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
   RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
 
+  # PHPがCGI実行のため Authorization ヘッダーがPHPへ渡らない。環境変数に写す
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
   # API はすべて api/index.php が受ける
   RewriteRule ^api/(.*)$ api/index.php?_r=$1 [L,QSA]
 

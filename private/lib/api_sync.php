@@ -31,10 +31,18 @@ function sync_token_ok(): bool {
     $want = sync_token_want();
     if ($want === '') return false;
 
-    $got = '';
-    $hdr = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-    if (preg_match('/^Bearer\s+(.+)$/i', trim($hdr), $m)) $got = trim($m[1]);
-    if ($got === '') $got = trim((string)($_SERVER['HTTP_X_SYNC_TOKEN'] ?? ''));
+    // XserverはPHPがCGI実行のため Authorization がPHPへ渡らないことがある。
+    // .htaccess で REDIRECT_HTTP_AUTHORIZATION に写しているが、
+    // 確実な X-Sync-Token ヘッダーも受け取れるようにしておく。
+    $got = trim((string)($_SERVER['HTTP_X_SYNC_TOKEN'] ?? ''));
+    if ($got === '') {
+        foreach (['HTTP_AUTHORIZATION', 'REDIRECT_HTTP_AUTHORIZATION'] as $k) {
+            if (preg_match('/^Bearer\s+(.+)$/i', trim((string)($_SERVER[$k] ?? '')), $m)) {
+                $got = trim($m[1]);
+                break;
+            }
+        }
+    }
 
     return $got !== '' && hash_equals($want, $got);
 }
@@ -87,6 +95,12 @@ function api_sync_check(): void {
         ],
         'config_sync_token' => ['set' => $cfgTok !== '', 'length' => strlen($cfgTok)],
         'source'   => sync_token_want() === '' ? 'none' : ($raw !== null && trim($raw) !== '' ? 'file' : 'config'),
+        // どのヘッダーがPHPまで届いたか（値は返さない）
+        'headers' => [
+            'x_sync_token'                 => isset($_SERVER['HTTP_X_SYNC_TOKEN']),
+            'authorization'                => isset($_SERVER['HTTP_AUTHORIZATION']),
+            'redirect_authorization'       => isset($_SERVER['REDIRECT_HTTP_AUTHORIZATION']),
+        ],
         'articles' => count(glob(SYNC_DIR . '/*.md') ?: []),
         'now'      => now_iso(),
     ]);
