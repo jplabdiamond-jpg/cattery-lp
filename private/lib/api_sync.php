@@ -158,8 +158,18 @@ function api_sync(): void {
         // 公開済みの記事はダッシュボードでの編集（タイトル・写真の差し替えなど）が
         // 入っている可能性が高いので、ファイル側で上書きしない。
         // どうしてもファイルを正にしたいときだけ、フロントマターに force: true を書く。
-        $force = in_array(strtolower(trim((string)($meta['force'] ?? ''))), ['1', 'true', 'yes'], true);
+        $forceVal = strtolower(trim((string)($meta['force'] ?? '')));
+        $force    = in_array($forceVal, ['1', 'true', 'yes'], true);
+
         if (!$force && (string)$cur['published_at'] <= $now) {
+            // force: cover だけはサムネイルの差し替えを許す。
+            // タイトル・本文・抜粋には触れないので、ダッシュボードでの編集は残る
+            if ($forceVal === 'cover' && (string)$cur['cover'] !== (string)$cover) {
+                db_run('UPDATE posts SET cover=?, updated_at=? WHERE slug=?', [$cover, $now, $slug]);
+                $res['updated']++;
+                $res['posts'][] = ['slug' => $slug, 'action' => 'cover-updated'];
+                continue;
+            }
             $res['protected'][] = ['slug' => $slug, 'reason' => '公開済みのため上書きしません（ダッシュボード側を正とします）'];
             continue;
         }

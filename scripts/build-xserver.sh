@@ -35,6 +35,9 @@ mkdir -p "$OUT/schema" && cp schema/mysql.sql "$OUT/schema/"
 mkdir -p "$OUT/uploads/posts"
 cp uploads/.htaccess "$OUT/uploads/"
 : > "$OUT/uploads/posts/.gitkeep"
+# ブログのサムネイル（インスタ写真＋タイトル）。リポジトリで管理し、ここから配送する。
+# uploads/posts/ はダッシュボードのアップロード先なので触らない
+[ -d uploads/covers ] && cp -R uploads/covers "$OUT/uploads/"
 
 ( cd "$OUT" && zip -qr "../$OUT.zip" . -x '.DS_Store' )
 echo "まとめました: $OUT/ と $OUT.zip"

@@ -8,5 +8,6 @@ private/config.php
 private/dev.sqlite
 xserver/
 xserver.zip
+# ダッシュボードからのアップロード先（サーバー側にだけ置く）
 uploads/posts/
 private/sync_token.txt
