@@ -11,6 +11,7 @@ on:
       - 'ig/**'
       - 'README.md'
       - 'content/PLAN.md'   # 公開プランはサーバーへ送らないので配送不要
+      - 'photos/**'         # サムネイルの素材置き場。サーバーへは送らない
   workflow_dispatch:
     inputs:
       sync_only:

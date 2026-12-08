@@ -43,10 +43,21 @@ jobs:
           IG_KIT_KEYWORD: 募集    # このキーワードを含む投稿だけ子猫カードに出す
         run: python scripts/fetch_instagram.py
 
+      # ブログのサムネイル素材。ig/ は入れ替わるので、別に消さない保管庫を持つ
+      - name: 過去投稿の写真を保管庫へ
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: '17841447659095274'
+          IG_API_VERSION: v23.0
+          ARCHIVE_SCAN: '80'        # さかのぼる投稿数
+          ARCHIVE_CHILDREN: '3'     # カルーセル1件から拾う枚数
+          ARCHIVE_MAX_NEW: '60'     # 1回で増やす枚数（初回で貯めきる想定）
+        run: python scripts/archive_instagram.py
+
       - name: 変更があればコミット
         id: commit
         run: |
-          if [ -z "$(git status --porcelain instagram.json ig)" ]; then
+          if [ -z "$(git status --porcelain instagram.json ig photos)" ]; then
             echo "更新なし"
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -54,7 +65,7 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add instagram.json ig
+          git add instagram.json ig photos
           # [skip ci] を付けないこと。Cloudflare Pages はこれを見てビルドを
           # まるごと飛ばすため、付けると投稿がサイトに反映されなくなる。
           # このワークフローは push では起動しないので、付ける必要もない。
