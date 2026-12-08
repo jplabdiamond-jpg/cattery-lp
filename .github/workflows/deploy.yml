@@ -113,4 +113,6 @@ jobs:
           print(f"- 新規: {d.get('created', 0)} / 更新: {d.get('updated', 0)} / 変更なし: {d.get('unchanged', 0)}")
           for s in d.get('skipped', []):
               print(f"- ⚠️ 取り込めませんでした: `{s['file']}` — {s['reason']}")
+          for s in d.get('protected', []):
+              print(f"- 🔒 上書きしませんでした: `{s['slug']}` — {s['reason']}")
           PY

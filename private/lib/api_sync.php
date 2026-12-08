@@ -114,7 +114,7 @@ function api_sync(): void {
     if (!$files) json_out(['ok' => true, 'total' => 0, 'note' => 'content/posts に記事ファイルがありません']);
 
     $dry = ($_GET['dry'] ?? '') === '1';
-    $res = ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'skipped' => [], 'posts' => []];
+    $res = ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'skipped' => [], 'protected' => [], 'posts' => []];
 
     foreach ($files as $file) {
         $name = basename($file, '.md');
@@ -154,6 +154,15 @@ function api_sync(): void {
              && $cur['status'] === 'published' && $cur['published_at'] === $pub;
 
         if ($same) { $res['unchanged']++; continue; }
+
+        // 公開済みの記事はダッシュボードでの編集（タイトル・写真の差し替えなど）が
+        // 入っている可能性が高いので、ファイル側で上書きしない。
+        // どうしてもファイルを正にしたいときだけ、フロントマターに force: true を書く。
+        $force = in_array(strtolower(trim((string)($meta['force'] ?? ''))), ['1', 'true', 'yes'], true);
+        if (!$force && (string)$cur['published_at'] <= $now) {
+            $res['protected'][] = ['slug' => $slug, 'reason' => '公開済みのため上書きしません（ダッシュボード側を正とします）'];
+            continue;
+        }
 
         if (!$dry) {
             db_run('UPDATE posts SET title=?, category=?, excerpt=?, body=?, cover=?,

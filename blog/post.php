@@ -47,6 +47,16 @@ ob_start(); ?>
   <div class="cover"><img src="/<?= esc($post['cover']) ?>" alt="<?= esc($post['title']) ?>"></div>
 <?php endif; ?>
   <div class="body"><?= render_body((string)$post['body']) ?></div>
+
+  <!-- 全記事の末尾に入る掲載サイトへのリンク -->
+  <aside class="listing-links">
+    <p class="ll-lead">子猫のご紹介は、掲載中の各サイトでもご覧いただけます。</p>
+    <ul>
+      <li><a href="https://www.koneko-navi.jp/breeder/1335" target="_blank" rel="noopener">子猫ブリーダーナビ<span>金子円ブリーダーのページ</span></a></li>
+      <li><a href="https://www.koneko-breeder.com/breeder_z289159.html" target="_blank" rel="noopener">みんなの子猫ブリーダー<span>金子円ブリーダーのページ</span></a></li>
+    </ul>
+  </aside>
+
   <div class="sep"></div>
   <div class="foot-nav">
 <?php if ($next): ?><a class="thin-btn" href="/blog/<?= esc($next['slug']) ?>">← 新しい記事</a><?php endif; ?>

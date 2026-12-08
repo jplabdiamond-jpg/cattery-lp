@@ -88,7 +88,13 @@ function render_body(string $body): string {
             $out .= "<$tag>" . esc(trim($m[2])) . "</$tag>\n";
             continue;
         }
-        if (preg_match('/^[-*]\s+(.+)$/u', $t, $m)) {              // - 箇条書き
+        if ($t === '---' || $t === '***') {                        // 区切り線（箇条書きより先に判定する）
+            $flushPara(); $flushList();
+            $out .= "<div class=\"sep\"></div>\n";
+            continue;
+        }
+        // 箇条書き。「- 」だけでなく「-」直後に文字が続く書き方、「・」始まりも拾う
+        if (preg_match('/^[-*・]\s*(.+)$/u', $t, $m)) {
             $flushPara();
             if ($list !== 'ul') { $flushList(); $out .= "<ul>\n"; $list = 'ul'; }
             $out .= '<li>' . esc(trim($m[1])) . "</li>\n";
@@ -98,11 +104,6 @@ function render_body(string $body): string {
             $flushPara();
             if ($list !== 'ol') { $flushList(); $out .= "<ol>\n"; $list = 'ol'; }
             $out .= '<li>' . esc(trim($m[1])) . "</li>\n";
-            continue;
-        }
-        if ($t === '---' || $t === '***') {                        // 区切り線
-            $flushPara(); $flushList();
-            $out .= "<div class=\"sep\"></div>\n";
             continue;
         }
 
