@@ -635,7 +635,7 @@ footer .cp{font-family:var(--en);font-style:italic;font-size:11px;color:var(--in
     <div class="blog-grid reveal" id="postGrid" data-post-fallback>
       <p class="post-empty">記事はまだありません。<br>最新の様子は<a href="https://www.instagram.com/mememarufamily/" target="_blank" rel="noopener">Instagram</a>でご覧いただけます。</p>
     </div>
-    <div class="center reveal" style="margin-top:56px"><a href="/blog/" class="thin-btn">ブログ一覧を見る</a></div>
+    <div class="center reveal" style="margin-top:56px"><a href="/blog/" class="thin-btn en">more</a></div>
   </div>
 </section>
 
@@ -846,9 +846,9 @@ onScroll();
   const grid=document.getElementById('postGrid'); if(!grid) return;
   try{
     const res=await fetch('/api/public/posts?limit=3',{cache:'no-cache'});
-    if(!res.ok) return;
+    if(!res.ok) throw new Error('posts '+res.status);
     const {posts}=await res.json();
-    if(!posts||!posts.length) return;
+    if(!posts||!posts.length) return;   /* 本当に0件。フォールバックの文言のまま */
     const frag=document.createDocumentFragment();
     const rot=[-1,1,-1.5];
     posts.forEach((p,i)=>{
@@ -873,7 +873,12 @@ onScroll();
     });
     grid.replaceChildren(frag);
     grid.removeAttribute('data-post-fallback');
-  }catch(e){ /* 取得できなければフォールバック表示を維持 */ }
+  }catch(e){
+    /* 取得できなかった場合。記事が無いのか取れなかったのか区別できないので、
+       「記事はまだありません」とは言わずブログ一覧へ案内する */
+    const p=grid.querySelector('.post-empty');
+    if(p) p.innerHTML='記事は<a href="/blog/">ブログ一覧</a>でご覧いただけます。';
+  }
 })();
 </script>
 </body>
