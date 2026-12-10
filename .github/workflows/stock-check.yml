@@ -1,0 +1,65 @@
+name: 記事の在庫チェック
+
+# 予約公開ぶんの記事が切れる前に気づけるようにする。
+# 残りが少なくなったらこのジョブが失敗し、GitHubから通知メールが届く。
+on:
+  schedule:
+    - cron: '23 22 * * *'      # 毎日 07:23 JST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 未公開の記事が何日ぶん残っているか数える
+        run: |
+          # pipefail が無いと tee の結果が採用され、在庫切れでもジョブが成功してしまう
+          set -o pipefail
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import datetime, pathlib, re, sys, zoneinfo
+
+          WARN_DAYS = 3          # 残りがこの日数を下回ったら失敗させる
+          PER_DAY   = 3          # 1日に出す本数
+
+          jst   = zoneinfo.ZoneInfo('Asia/Tokyo')
+          now   = datetime.datetime.now(jst)
+          ahead = []
+
+          for f in sorted(pathlib.Path('content/posts').glob('*.md')):
+              head = f.read_text(encoding='utf-8').split('\n---', 1)[0]
+              m = re.search(r'^publish:\s*(.+)$', head, re.M)
+              if not m:
+                  continue
+              v = m.group(1).strip()
+              if re.fullmatch(r'\d{4}-\d{2}-\d{2}', v):
+                  v += ' 09:00'
+              try:
+                  t = datetime.datetime.strptime(v, '%Y-%m-%d %H:%M').replace(tzinfo=jst)
+              except ValueError:
+                  print(f'- ⚠️ 公開日時が読めません: `{f.name}` — {v}')
+                  continue
+              if t > now:
+                  ahead.append((t, f.stem))
+
+          ahead.sort()
+          days = len({t.date() for t, _ in ahead})
+
+          print('### 記事の在庫\n')
+          print(f'- 現在（JST）: {now:%Y-%m-%d %H:%M}')
+          print(f'- 未公開の予約記事: **{len(ahead)} 本**（{days} 日ぶん）')
+          if ahead:
+              print(f'- 次の公開: {ahead[0][0]:%m/%d %H:%M} `{ahead[0][1]}`')
+              print(f'- 最後の公開: {ahead[-1][0]:%m/%d %H:%M} `{ahead[-1][1]}`')
+
+          if days < WARN_DAYS:
+              print(f'\n**残りが {WARN_DAYS} 日ぶんを切りました。記事を追加してください。**')
+              print(f'1日{PER_DAY}本の予定なので、1週間ぶんなら {PER_DAY * 7} 本が必要です。')
+              sys.exit(1)
+
+          print('\n在庫は足りています。')
+          PY
