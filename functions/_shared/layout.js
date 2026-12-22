@@ -31,7 +31,7 @@ ${description ? `<meta property="og:description" content="${esc(description)}">`
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="${FONTS}" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css">
-<link rel="stylesheet" href="/assets/blog.css">
+<link rel="stylesheet" href="/assets/blog.css?v=20261223">
 ${head}
 </head>
 <body>

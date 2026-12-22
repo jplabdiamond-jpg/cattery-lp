@@ -123,5 +123,5 @@ article .body .sep{margin:40px auto}
 .thin-btn:hover{background:var(--white);color:var(--pistachio-d);border-color:var(--pistachio)}
 
 footer{text-align:center;padding:62px 0 50px;margin-top:40px;color:var(--ink-soft);font-size:12px;letter-spacing:.1em}
-footer .flogo{width:200px;margin:0 auto 16px}
+footer .flogo{width:200px;height:auto;display:block;margin:0 auto 16px}
 footer .cp{margin-top:18px;font-family:var(--en);font-style:italic}
